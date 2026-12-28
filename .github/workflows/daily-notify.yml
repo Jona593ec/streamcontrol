@@ -1,0 +1,27 @@
+name: Notificaciones Diarias StreamControl
+
+on:
+  schedule:
+    # 14:00 UTC = 9:00 AM hora de Ecuador (UTC-5)
+    - cron: '0 14 * * *'
+  workflow_dispatch:
+
+jobs:
+  send-notifications:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar firebase-admin
+        run: npm install --no-save firebase-admin
+
+      - name: Revisar vencimientos y enviar notificaciones
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node notify.js
