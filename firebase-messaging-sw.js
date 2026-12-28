@@ -1,13 +1,12 @@
-importScripts("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
-importScripts("https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging-compat.js");
-
-const CACHE_NAME = "streamcontrol-v1";
+const CACHE_NAME = "streamcontrol-v2";
 const APP_URL = "https://jona593ec.github.io/streamcontrol/";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(["./", "./manifest.json", "./icon-192.png", "./icon-512.png"]).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(["./", "./manifest.json", "./icon-192.png", "./icon-512.png"]).catch(() => {})
+    )
   );
 });
 
@@ -22,27 +21,28 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-firebase.initializeApp({
-  apiKey: "AIzaSyAMe-EXzUGoFlinqgVIvdtGHtFmf4bekV0",
-  authDomain: "streamcontrol-app-f2421.firebaseapp.com",
-  projectId: "streamcontrol-app-f2421",
-  storageBucket: "streamcontrol-app-f2421.firebasestorage.app",
-  messagingSenderId: "723334550009",
-  appId: "1:723334550009:web:33fd4d31f25b9ecc446d28"
-});
+self.addEventListener("push", (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (e) {
+    payload = { notification: { body: event.data ? event.data.text() : "" } };
+  }
 
-const messaging = firebase.messaging();
+  const notif = payload.notification || payload.data || {};
+  const title = notif.title || "StreamControl";
+  const body = notif.body || "Tienes vencimientos por revisar hoy.";
+  const icon = notif.icon || "./icon-192.png";
+  const url = payload.fcmOptions?.link || payload.data?.url || APP_URL;
 
-messaging.onBackgroundMessage((payload) => {
-  if (payload.notification) return;
-  const title = payload.data?.title || "StreamControl";
-  const body = payload.data?.body || "Tienes vencimientos por revisar hoy.";
-  self.registration.showNotification(title, {
-    body,
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
-    data: { url: APP_URL }
-  });
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon,
+      badge: "./icon-192.png",
+      data: { url }
+    })
+  );
 });
 
 self.addEventListener("notificationclick", (event) => {
