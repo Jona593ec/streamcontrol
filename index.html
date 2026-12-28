@@ -1,0 +1,2687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StreamControl" />
+  <title>StreamControl — Gestión de Streaming</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e50914'/%3E%3Cpath d='M24 18l22 14-22 14V18z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22StreamControl%22%2C%22short_name%22%3A%22StreamControl%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0d14%22%2C%22theme_color%22%3A%22%230b0d14%22%7D" />
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: #131722;
+      --surface-2: #1b2131;
+      --surface-3: #242c40;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f5fa;
+      --text-muted: #939db5;
+      --primary: #e50914;
+      --primary-hover: #f6121d;
+      --accent: #6366f1;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --whatsapp: #25d366;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Auth Screen */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at top center, rgba(229, 9, 20, 0.18), transparent 55%), var(--bg);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #e50914, #b20710);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(229, 9, 20, 0.35);
+    }
+
+    .auth-card h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .auth-card p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 26px;
+    }
+
+    .google-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #ffffff;
+      color: #111827;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .google-btn:hover { transform: translateY(-1px); }
+    .google-btn:active { transform: scale(0.98); }
+
+    .auth-error {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .auth-note {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* App Shell */
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 88px;
+      position: relative;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 13, 20, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e50914, #b20710);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px 5px 6px;
+      border-radius: 999px;
+      max-width: 190px;
+    }
+
+    .profile-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-name {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .sync-dot.syncing {
+      background: var(--yellow);
+      box-shadow: 0 0 8px var(--yellow);
+    }
+
+    .topbar-row-2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      position: relative;
+      height: 38px;
+      min-width: 38px;
+      padding: 0 11px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      transition: background 0.15s;
+    }
+
+    .icon-btn:hover { background: var(--surface-3); }
+
+    .badge-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 0 15px;
+      height: 38px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 0 14px;
+      height: 38px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover { background: var(--surface-3); }
+
+    .btn-wa {
+      background: rgba(37, 211, 102, 0.15);
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      color: #4ade80;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-accent {
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #a5b4fc;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .spacer { flex: 1; }
+
+    /* Main Content */
+    .main-content {
+      padding: 16px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-yellow { color: var(--yellow); }
+    .text-accent { color: #818cf8; }
+
+    /* Chart Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Filter Pills */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pills-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .pills-scroll::-webkit-scrollbar { display: none; }
+
+    .pill {
+      white-space: nowrap;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .dot-sm {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Account Card (Mobile-First Stacked) */
+    .account-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .account-accent-bar {
+      height: 4px;
+      width: 100%;
+    }
+
+    .account-body {
+      padding: 14px;
+    }
+
+    .account-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .account-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .plat-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      flex-shrink: 0;
+      letter-spacing: -0.5px;
+    }
+
+    .account-meta {
+      min-width: 0;
+    }
+
+    .account-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .account-name {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .mode-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+    }
+
+    .mode-tag.extra { background: rgba(229, 9, 20, 0.2); color: #fca5a5; }
+    .mode-tag.familiar { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .mode-tag.completa { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+
+    .account-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cred-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cred-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .cred-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cred-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .mini-icon-btn:hover { color: var(--text); background: var(--surface-3); }
+
+    .finance-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .fin-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .fin-val {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .account-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Slots Grid */
+    .slots-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+    }
+
+    .slot-card {
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slot-card.free {
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.02);
+      align-items: center;
+      justify-content: center;
+      min-height: 92px;
+      text-align: center;
+      color: var(--text-muted);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .slot-card.free:hover {
+      border-color: var(--primary);
+      background: rgba(229, 9, 20, 0.08);
+      color: var(--text);
+    }
+
+    .slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .slot-client {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot-detail {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .st-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .st-soon { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .st-exp { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+
+    .slot-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .slot-mini-btn {
+      height: 28px;
+      border-radius: 7px;
+      background: var(--surface-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    .slot-mini-btn.wa { background: rgba(37, 211, 102, 0.18); color: #4ade80; }
+    .slot-mini-btn.ren { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
+    .slot-mini-btn.del { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+
+    /* Vencimientos / Alert Cards */
+    .expiry-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .expiry-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .expiry-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    /* Transactions */
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tx-item:last-child { border-bottom: none; }
+
+    .tx-info { min-width: 0; flex: 1; }
+    .tx-title { font-size: 13px; font-weight: 700; }
+    .tx-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .tx-right { text-align: right; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .tx-amt { font-size: 14px; font-weight: 800; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 680px;
+      background: rgba(19, 23, 34, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .nav-btn.active { color: var(--primary); }
+
+    .nav-badge {
+      position: absolute;
+      top: 0;
+      right: 22%;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 20px;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (min-width: 600px) {
+      .modal { border-radius: 22px; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-option {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .mode-option.selected {
+      border-color: var(--primary);
+      background: rgba(229, 9, 20, 0.12);
+    }
+
+    .mode-opt-title { font-size: 13px; font-weight: 700; }
+    .mode-opt-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .plat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .plat-tile {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .plat-tile.selected {
+      border-color: var(--primary);
+      background: rgba(229, 9, 20, 0.14);
+    }
+
+    .plat-tile.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .profit-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .var-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #a5b4fc;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-with-btn .form-input { flex: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <h1>StreamControl</h1>
+      <p>Inicia sesión con tu cuenta de Google para sincronizar tus cuentas, perfiles, vencimientos y ganancias en la nube.</p>
+      <button id="btnGoogleLogin" class="google-btn">
+        <svg width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Continuar con Google
+      </button>
+      <div id="authError" class="auth-error hidden"></div>
+      <div class="auth-note">Acceso privado protegido con Firebase Authentication & Firestore.</div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-row-1">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <span class="brand-name">StreamControl</span>
+        </div>
+        <button id="btnProfile" class="profile-pill" title="Tu perfil sincronizado">
+          <div id="userAvatar" class="profile-avatar">SC</div>
+          <span id="userName" class="profile-name">Mi Perfil</span>
+          <span id="syncDot" class="sync-dot" title="Sincronizado en la nube"></span>
+        </button>
+      </div>
+      <div class="topbar-row-2">
+        <button id="btnBell" class="icon-btn" title="Alertas de vencimiento">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="bellBadge" class="badge-count hidden">0</span>
+        </button>
+        <button id="btnTemplates" class="icon-btn" title="Plantillas de WhatsApp">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>Plantillas</span>
+        </button>
+        <div class="spacer"></div>
+        <button id="btnQuickAccount" class="btn-secondary">+ Cuenta</button>
+        <button id="btnQuickSell" class="btn-primary">+ Vender</button>
+      </div>
+    </header>
+
+    <main id="mainContent" class="main-content"></main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="inicio">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button class="nav-btn" data-tab="cuentas">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Cuentas</span>
+      </button>
+      <button class="nav-btn" data-tab="vencimientos">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Vencimientos</span>
+        <span id="navExpBadge" class="nav-badge hidden">0</span>
+      </button>
+      <button class="nav-btn" data-tab="finanzas">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Finanzas</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalContainer"></div>
+  <div id="toastContainer"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAMe-EXzUGoFlinqgVIvdtGHtFmf4bekV0",
+      authDomain: "streamcontrol-app-f2421.firebaseapp.com",
+      projectId: "streamcontrol-app-f2421",
+      storageBucket: "streamcontrol-app-f2421.firebasestorage.app",
+      messagingSenderId: "723334550009",
+      appId: "1:723334550009:web:33fd4d31f25b9ecc446d28"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    // Default catalog & templates
+    const DEFAULT_PLATFORMS = [
+      { id: "netflix", name: "Netflix", short: "NF", color: "#e50914" },
+      { id: "disney", name: "Disney+", short: "D+", color: "#113ccf" },
+      { id: "max", name: "Max", short: "MX", color: "#5b21b6" },
+      { id: "prime", name: "Prime Video", short: "PV", color: "#00a8e1" },
+      { id: "paramount", name: "Paramount+", short: "P+", color: "#0064ff" },
+      { id: "magistv", name: "MagisTV", short: "MG", color: "#f97316" },
+      { id: "spotify", name: "Spotify", short: "SP", color: "#1db954" },
+      { id: "youtube", name: "YouTube", short: "YT", color: "#ff0000" }
+    ];
+
+    const DEFAULT_TEMPLATES = {
+      delivery_profiles: "Hola {cliente} 👋\nAquí tienes tus datos de *{plataforma}*:\n\n📧 Correo: {correo}\n🔑 Clave: {clave}\n👤 Perfil: {perfil}\n🔒 PIN: {pin}\n📅 Vence: {vencimiento}\n\n¡Gracias por tu compra!",
+      delivery_familiar: "Hola {cliente} 👋\nTu acceso a *{plataforma} (Plan Familiar)* ya está activo:\n\n📧 Tu correo: {correo_cliente}\n🔑 Tu clave: {clave_cliente}\n📅 Vence: {vencimiento}\n\n¡Disfrútalo!",
+      delivery_full: "Hola {cliente} 👋\nAquí tienes los datos de tu cuenta *{plataforma}*:\n\n📧 Correo: {correo}\n🔑 Clave: {clave}\n📅 Vence: {vencimiento}\n\n¡Gracias por tu compra!",
+      reminder: "Hola {cliente} 👋\nTe recordamos que tu servicio de *{plataforma}* vence el *{vencimiento}*.\n\n💵 Valor de renovación: ${precio}\nAvísanos si deseas renovar un mes más 🙌",
+      password_change: "Hola {cliente} 👋\nPor seguridad hemos actualizado la contraseña de tu cuenta de *{plataforma}*:\n\n📧 Correo: {correo}\n🔑 Nueva clave: {clave}\n👤 Tu perfil: {perfil} | PIN: {pin}\n\nCualquier duda nos escribes."
+    };
+
+    const MODE_META = {
+      perfiles: { label: "Perfiles", tagClass: "", desc: "Vendes cada perfil a un cliente con PIN" },
+      familiar: { label: "Familiar", tagClass: "familiar", desc: "Solo Spotify / YouTube (correo y clave del cliente)" },
+      completa: { label: "Completa", tagClass: "completa", desc: "Cuenta completa para 1 sola persona" },
+      extra: { label: "Miembro Extra", tagClass: "extra", desc: "Solo Netflix (1 cupo individual)" }
+    };
+
+    let currentUser = null;
+    let unsubDoc = null;
+    let state = {
+      platforms: [...DEFAULT_PLATFORMS],
+      accounts: [],
+      transactions: [],
+      templates: { ...DEFAULT_TEMPLATES }
+    };
+
+    // UI State
+    let activeTab = "inicio";
+    let chartRange = "30d";
+    let accountPlatformFilter = "all";
+    let expiryFilter = "all";
+    let expirySearch = "";
+    let financeMonth = new Date().toISOString().slice(0, 7);
+    let financePlatform = "all";
+    let revealedPasswords = {};
+
+    // Helpers
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const todayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    };
+    const addMonthsStr = (dateStr, months = 1) => {
+      const base = dateStr ? new Date(dateStr + "T12:00:00") : new Date();
+      base.setMonth(base.getMonth() + months);
+      return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, "0")}-${String(base.getDate()).padStart(2, "0")}`;
+    };
+    const daysUntil = (dateStr) => {
+      if (!dateStr) return 999;
+      const now = new Date(todayStr() + "T00:00:00");
+      const target = new Date(dateStr + "T00:00:00");
+      return Math.round((target - now) / 86400000);
+    };
+    const fmtDate = (dateStr) => {
+      if (!dateStr) return "—";
+      const d = new Date(dateStr + "T12:00:00");
+      return d.toLocaleDateString("es-EC", { day: "2-digit", month: "short" });
+    };
+    const fmtMoney = (n) => `$${Number(n || 0).toFixed(2)}`;
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function getPlatform(id) {
+      return state.platforms.find(p => p.id === id) || { id, name: id, short: (id || "PL").slice(0, 2).toUpperCase(), color: "#6366f1" };
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById("toastContainer");
+      c.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+      setTimeout(() => { c.innerHTML = ""; }, 2400);
+    }
+
+    async function copyText(text, label = "Copiado") {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(label);
+      } catch {
+        showToast("No se pudo copiar");
+      }
+    }
+
+    function openWhatsApp(phone, message) {
+      const clean = String(phone || "").replace(/[^\d]/g, "");
+      if (!clean) {
+        showToast("Este cliente no tiene número de WhatsApp");
+        return;
+      }
+      const url = `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
+      window.open(url, "_blank");
+    }
+
+    function fillTemplate(tplKey, acc, slot) {
+      const plat = getPlatform(acc.platformId);
+      const raw = state.templates[tplKey] || DEFAULT_TEMPLATES[tplKey] || "";
+      const map = {
+        "{cliente}": slot?.clientName || "",
+        "{plataforma}": plat.name,
+        "{correo}": acc.email || "",
+        "{clave}": acc.password || "",
+        "{perfil}": slot?.profileName || "",
+        "{pin}": slot?.pin || "",
+        "{correo_cliente}": slot?.clientEmail || "",
+        "{clave_cliente}": slot?.clientPassword || "",
+        "{vencimiento}": fmtDate(slot?.expiresAt),
+        "{precio}": Number(slot?.price ?? acc.slotPrice ?? 0).toFixed(2)
+      };
+      let out = raw;
+      for (const [k, v] of Object.entries(map)) out = out.split(k).join(v);
+      return out;
+    }
+
+    function getDeliveryTemplateKey(mode) {
+      if (mode === "familiar") return "delivery_familiar";
+      if (mode === "completa" || mode === "extra") return "delivery_full";
+      return "delivery_profiles";
+    }
+
+    // Firestore Sync
+    async function saveState() {
+      if (!currentUser) return;
+      const dot = document.getElementById("syncDot");
+      dot.classList.add("syncing");
+      try {
+        await setDoc(doc(db, "streamcontrol", currentUser.uid), {
+          platforms: state.platforms,
+          accounts: state.accounts,
+          transactions: state.transactions,
+          templates: state.templates,
+          updatedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        console.error(err);
+        showToast("Error al guardar en la nube");
+      } finally {
+        setTimeout(() => dot.classList.remove("syncing"), 300);
+      }
+    }
+
+    function subscribeUserData(user) {
+      if (unsubDoc) unsubDoc();
+      const ref = doc(db, "streamcontrol", user.uid);
+      unsubDoc = onSnapshot(ref, (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          state.platforms = Array.isArray(d.platforms) && d.platforms.length ? d.platforms : [...DEFAULT_PLATFORMS];
+          state.accounts = Array.isArray(d.accounts) ? d.accounts : [];
+          state.transactions = Array.isArray(d.transactions) ? d.transactions : [];
+          state.templates = { ...DEFAULT_TEMPLATES, ...(d.templates || {}) };
+        } else {
+          state = {
+            platforms: [...DEFAULT_PLATFORMS],
+            accounts: [],
+            transactions: [],
+            templates: { ...DEFAULT_TEMPLATES }
+          };
+          saveState();
+        }
+        renderAll();
+      }, (err) => {
+        console.error("Firestore error:", err);
+        const errBox = document.getElementById("authError");
+        if (err.code === "permission-denied") {
+          signOut(auth);
+          errBox.textContent = "Acceso denegado: este correo no coincide con el correo autorizado en tus reglas de Firestore.";
+          errBox.classList.remove("hidden");
+        } else {
+          showToast("Error de conexión con Firestore");
+        }
+      });
+    }
+
+    // Auth Handlers
+    document.getElementById("btnGoogleLogin").addEventListener("click", async () => {
+      const errBox = document.getElementById("authError");
+      errBox.classList.add("hidden");
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error(err);
+        let msg = "No se pudo iniciar sesión con Google.";
+        if (err.code === "auth/unauthorized-domain") {
+          msg = "Dominio no autorizado: agrega este dominio en Firebase → Authentication → Settings → Authorized domains.";
+        } else if (err.code === "auth/popup-closed-by-user") {
+          msg = "Se cerró la ventana de Google antes de completar el acceso.";
+        }
+        errBox.textContent = msg;
+        errBox.classList.remove("hidden");
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      const authScreen = document.getElementById("authScreen");
+      const appShell = document.getElementById("appShell");
+      if (user) {
+        authScreen.classList.add("hidden");
+        appShell.classList.remove("hidden");
+        const name = user.displayName || user.email || "Mi Perfil";
+        document.getElementById("userName").textContent = name.split(" ")[0];
+        const avatarEl = document.getElementById("userAvatar");
+        if (user.photoURL) {
+          avatarEl.innerHTML = `<img src="${esc(user.photoURL)}" alt="Avatar" />`;
+        } else {
+          avatarEl.textContent = name.slice(0, 2).toUpperCase();
+        }
+        subscribeUserData(user);
+      } else {
+        if (unsubDoc) { unsubDoc(); unsubDoc = null; }
+        appShell.classList.add("hidden");
+        authScreen.classList.remove("hidden");
+      }
+    });
+
+    // Gather all occupied slots
+    function getAllOccupiedSlots() {
+      const list = [];
+      for (const acc of state.accounts) {
+        (acc.slots || []).forEach((slot, idx) => {
+          if (slot && slot.occupied) {
+            list.push({ acc, slot, idx, days: daysUntil(slot.expiresAt) });
+          }
+        });
+      }
+      return list.sort((a, b) => a.days - b.days);
+    }
+
+    function getAlertSlots() {
+      return getAllOccupiedSlots().filter(x => x.days <= 3);
+    }
+
+    function updateBadges() {
+      const count = getAlertSlots().length;
+      const bellBadge = document.getElementById("bellBadge");
+      const navBadge = document.getElementById("navExpBadge");
+      if (count > 0) {
+        bellBadge.textContent = count;
+        bellBadge.classList.remove("hidden");
+        navBadge.textContent = count;
+        navBadge.classList.remove("hidden");
+      } else {
+        bellBadge.classList.add("hidden");
+        navBadge.classList.add("hidden");
+      }
+    }
+
+    function renderAll() {
+      updateBadges();
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === activeTab);
+      });
+      const main = document.getElementById("mainContent");
+      if (activeTab === "inicio") main.innerHTML = renderInicio();
+      else if (activeTab === "cuentas") main.innerHTML = renderCuentas();
+      else if (activeTab === "vencimientos") main.innerHTML = renderVencimientos();
+      else if (activeTab === "finanzas") main.innerHTML = renderFinanzas();
+      bindDynamicEvents();
+    }
+
+    // ============ TAB 1: INICIO ============
+    function renderInicio() {
+      const curMonth = todayStr().slice(0, 7);
+      const monthTx = state.transactions.filter(t => (t.date || "").startsWith(curMonth));
+      const income = monthTx.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const expense = monthTx.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const profit = income - expense;
+      const activeCount = getAllOccupiedSlots().length;
+      const totalSlots = state.accounts.reduce((s, a) => s + (a.slots?.length || 0), 0);
+
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Ingresos (mes)</span></div>
+            <div class="kpi-value text-green">${fmtMoney(income)}</div>
+            <div class="kpi-sub">Ventas y renovaciones</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Proveedores (mes)</span></div>
+            <div class="kpi-value text-red">${fmtMoney(expense)}</div>
+            <div class="kpi-sub">Compras y renovaciones</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Ganancia neta</span></div>
+            <div class="kpi-value ${profit >= 0 ? "text-accent" : "text-red"}">${fmtMoney(profit)}</div>
+            <div class="kpi-sub">Ingresos − Proveedores</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Cupos activos</span></div>
+            <div class="kpi-value">${activeCount} <span style="font-size:13px;color:var(--text-muted);font-weight:600">/ ${totalSlots}</span></div>
+            <div class="kpi-sub">${state.accounts.length} cuentas madre</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Ventas</div>
+            <div class="seg-control">
+              <button class="seg-btn ${chartRange === "7d" ? "active" : ""}" data-range="7d">7 días</button>
+              <button class="seg-btn ${chartRange === "30d" ? "active" : ""}" data-range="30d">30 días</button>
+              <button class="seg-btn ${chartRange === "6m" ? "active" : ""}" data-range="6m">6 meses</button>
+            </div>
+          </div>
+          <div class="chart-wrap">${buildSalesLineChartSVG(chartRange)}</div>
+        </div>
+      `;
+    }
+
+    function buildSalesLineChartSVG(range) {
+      const points = [];
+      const now = new Date(todayStr() + "T12:00:00");
+
+      if (range === "7d" || range === "30d") {
+        const days = range === "7d" ? 7 : 30;
+        for (let i = days - 1; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(d.getDate() - i);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+          const sum = state.transactions
+            .filter(t => t.type === "income" && t.date === key)
+            .reduce((a, b) => a + Number(b.amount || 0), 0);
+          const label = d.toLocaleDateString("es-EC", { day: "2-digit", month: "short" });
+          points.push({ label, val: sum });
+        }
+      } else {
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+          const sum = state.transactions
+            .filter(t => t.type === "income" && (t.date || "").startsWith(key))
+            .reduce((a, b) => a + Number(b.amount || 0), 0);
+          const label = d.toLocaleDateString("es-EC", { month: "short" });
+          points.push({ label, val: sum });
+        }
+      }
+
+      const w = 600, h = 210, padL = 44, padR = 16, padT = 18, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const maxVal = Math.max(10, ...points.map(p => p.val));
+      const stepX = points.length > 1 ? plotW / (points.length - 1) : plotW;
+
+      const coords = points.map((p, i) => ({
+        x: padL + i * stepX,
+        y: padT + plotH - (p.val / maxVal) * plotH,
+        ...p
+      }));
+
+      const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");
+      const areaD = `${lineD} L ${(padL + plotW).toFixed(1)} ${(padT + plotH).toFixed(1)} L ${padL} ${(padT + plotH).toFixed(1)} Z`;
+
+      const yTicks = [0, 0.5, 1].map(f => {
+        const y = padT + plotH - f * plotH;
+        const v = maxVal * f;
+        return `
+          <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="rgba(255,255,255,0.07)" stroke-dasharray="3 3"/>
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#939db5" font-size="11">$${Math.round(v)}</text>
+        `;
+      }).join("");
+
+      const labelStep = range === "30d" ? 6 : 1;
+      const xLabels = coords.map((c, i) => {
+        if (i % labelStep !== 0 && i !== coords.length - 1) return "";
+        return `<text x="${c.x}" y="${h - 10}" text-anchor="middle" fill="#939db5" font-size="11">${esc(c.label)}</text>`;
+      }).join("");
+
+      const dots = coords.map(c =>
+        `<circle cx="${c.x}" cy="${c.y}" r="${range === "30d" ? 2.8 : 4}" fill="#e50914" stroke="#0b0d14" stroke-width="1.5"><title>${esc(c.label)}: ${fmtMoney(c.val)}</title></circle>`
+      ).join("");
+
+      const totalRange = points.reduce((s, p) => s + p.val, 0);
+
+      return `
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+          Total en este período: <strong style="color:var(--text)">${fmtMoney(totalRange)}</strong>
+        </div>
+        <svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;height:auto;">
+          <defs>
+            <linearGradient id="salesGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e50914" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#e50914" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          ${yTicks}
+          <path d="${areaD}" fill="url(#salesGrad)"/>
+          <path d="${lineD}" fill="none" stroke="#e50914" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${dots}
+          ${xLabels}
+        </svg>
+      `;
+    }
+
+    // ============ TAB 2: CUENTAS ============
+    function renderCuentas() {
+      const pills = `
+        <button class="pill ${accountPlatformFilter === "all" ? "active" : ""}" data-pfilter="all">Todas (${state.accounts.length})</button>
+        ${state.platforms.map(p => {
+          const cnt = state.accounts.filter(a => a.platformId === p.id).length;
+          return `<button class="pill ${accountPlatformFilter === p.id ? "active" : ""}" data-pfilter="${esc(p.id)}"><span class="dot-sm" style="background:${esc(p.color)}"></span>${esc(p.name)}${cnt ? ` (${cnt})` : ""}</button>`;
+        }).join("")}
+      `;
+
+      const filtered = accountPlatformFilter === "all"
+        ? state.accounts
+        : state.accounts.filter(a => a.platformId === accountPlatformFilter);
+
+      const cardsHtml = filtered.length === 0 ? `
+        <div class="empty-state">
+          <h3>Aún no tienes cuentas aquí</h3>
+          <p>Crea tu primera cuenta madre para empezar a asignar perfiles y llevar tus ganancias.</p>
+          <button class="btn-primary" id="btnEmptyAddAcc">+ Nueva Cuenta</button>
+        </div>
+      ` : filtered.map(acc => renderAccountCard(acc)).join("");
+
+      return `
+        <div class="toolbar-row">
+          <button class="btn-secondary" id="btnAddPlatform">+ Plataforma</button>
+          <button class="btn-primary" id="btnNewAccount">+ Nueva Cuenta</button>
+        </div>
+        <div class="pills-scroll">${pills}</div>
+        ${cardsHtml}
+      `;
+    }
+
+    function renderAccountCard(acc) {
+      const plat = getPlatform(acc.platformId);
+      const mode = MODE_META[acc.mode] || MODE_META.perfiles;
+      const slots = acc.slots || [];
+      const occupied = slots.filter(s => s && s.occupied);
+      const soldSum = occupied.reduce((s, sl) => s + Number(sl.price || 0), 0);
+      const cost = Number(acc.providerCost || 0);
+      const profit = soldSum - cost;
+      const isRev = !!revealedPasswords[acc.id];
+
+      const slotsHtml = slots.map((slot, idx) => {
+        if (!slot || !slot.occupied) {
+          const label = acc.mode === "completa" ? "Cuenta disponible" : acc.mode === "extra" ? "Miembro Extra libre" : `Cupo ${idx + 1} libre`;
+          return `
+            <button class="slot-card free" data-sell-slot="${esc(acc.id)}|${idx}">
+              <span style="font-size:18px;font-weight:700">+</span>
+              <span style="font-size:12px;font-weight:600">${label}</span>
+            </button>
+          `;
+        }
+        const d = daysUntil(slot.expiresAt);
+        const stClass = d < 0 ? "st-exp" : d <= 3 ? "st-soon" : "st-ok";
+        const stText = d < 0 ? `Vencido (${Math.abs(d)}d)` : d === 0 ? "Vence hoy" : `${fmtDate(slot.expiresAt)}`;
+        const detailLine = acc.mode === "familiar"
+          ? (slot.clientEmail || "Sin correo")
+          : acc.mode === "perfiles"
+            ? `${slot.profileName || `Perfil ${idx + 1}`} · PIN ${slot.pin || "—"}`
+            : fmtMoney(slot.price);
+
+        return `
+          <div class="slot-card">
+            <div class="slot-top">
+              <span class="slot-client">${esc(slot.clientName)}</span>
+            </div>
+            <div class="slot-detail">${esc(detailLine)}</div>
+            <span class="status-pill ${stClass}">${stText}</span>
+            <div class="slot-btns">
+              <button class="slot-mini-btn wa" title="Enviar datos por WA" data-slot-wa="${esc(acc.id)}|${idx}">WA</button>
+              <button class="slot-mini-btn ren" title="Renovar" data-slot-ren="${esc(acc.id)}|${idx}">+1m</button>
+              <button class="slot-mini-btn" title="Editar venta" data-slot-edit="${esc(acc.id)}|${idx}">✎</button>
+              <button class="slot-mini-btn del" title="No renovó" data-slot-drop="${esc(acc.id)}|${idx}">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="account-card">
+          <div class="account-accent-bar" style="background:${esc(plat.color)}"></div>
+          <div class="account-body">
+            <div class="account-top">
+              <div class="account-title-wrap">
+                <div class="plat-badge" style="background:${esc(plat.color)}">${esc(plat.short)}</div>
+                <div class="account-meta">
+                  <div class="account-name-row">
+                    <span class="account-name">${esc(plat.name)}</span>
+                    <span class="mode-tag ${mode.tagClass}">${mode.label}</span>
+                  </div>
+                  <div class="account-sub">Prov: ${esc(acc.provider || "—")} · Corte: ${fmtDate(acc.providerCutoff)}</div>
+                </div>
+              </div>
+              <button class="btn-secondary" style="height:32px;padding:0 10px;font-size:12px;" data-edit-acc="${esc(acc.id)}">Editar</button>
+            </div>
+
+            <div class="cred-box">
+              <div class="cred-row">
+                <span class="cred-text">${esc(acc.email || "Sin correo")}</span>
+                <div class="cred-actions">
+                  <button class="mini-icon-btn" title="Copiar correo" data-copy="${esc(acc.email || "")}">📋</button>
+                </div>
+              </div>
+              <div class="cred-row">
+                <span class="cred-text">${isRev ? esc(acc.password || "") : "••••••••••"}</span>
+                <div class="cred-actions">
+                  <button class="mini-icon-btn" title="Ver/Ocultar clave" data-toggle-pass="${esc(acc.id)}">${isRev ? "🙈" : "👁"}</button>
+                  <button class="mini-icon-btn" title="Copiar clave" data-copy="${esc(acc.password || "")}">📋</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="finance-strip">
+              <div>
+                <div class="fin-label">Costo</div>
+                <div class="fin-val text-red">${fmtMoney(cost)}</div>
+              </div>
+              <div>
+                <div class="fin-label">Vendido</div>
+                <div class="fin-val">${fmtMoney(soldSum)}</div>
+              </div>
+              <div>
+                <div class="fin-label">Ganancia</div>
+                <div class="fin-val ${profit >= 0 ? "text-green" : "text-red"}">${fmtMoney(profit)}</div>
+              </div>
+            </div>
+
+            <div class="account-actions-row">
+              <button class="btn-secondary" style="height:34px;font-size:12px;" data-ren-prov="${esc(acc.id)}">↻ Renovar Prov. (+1m)</button>
+              <button class="btn-secondary" style="height:34px;font-size:12px;" data-chg-pass="${esc(acc.id)}">🔑 Cambiar Clave</button>
+            </div>
+
+            <div class="slots-header">
+              <span>Cupos ocupados: ${occupied.length} / ${slots.length}</span>
+              <span>Precio ref: ${fmtMoney(acc.slotPrice)}</span>
+            </div>
+            <div class="slots-grid">${slotsHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============ TAB 3: VENCIMIENTOS ============
+    function renderVencimientos() {
+      const all = getAllOccupiedSlots();
+      const filtered = all.filter(item => {
+        if (expiryFilter === "expired" && item.days >= 0) return false;
+        if (expiryFilter === "today" && item.days !== 0) return false;
+        if (expiryFilter === "soon" && (item.days < 0 || item.days > 3)) return false;
+        if (expirySearch.trim()) {
+          const q = expirySearch.toLowerCase();
+          const plat = getPlatform(item.acc.platformId).name.toLowerCase();
+          return (item.slot.clientName || "").toLowerCase().includes(q)
+            || plat.includes(q)
+            || (item.acc.email || "").toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      return `
+        <div class="form-group">
+          <input id="expSearchInput" class="form-input" placeholder="Buscar cliente, plataforma o correo..." value="${esc(expirySearch)}" />
+        </div>
+        <div class="pills-scroll">
+          <button class="pill ${expiryFilter === "all" ? "active" : ""}" data-efilter="all">Todos (${all.length})</button>
+          <button class="pill ${expiryFilter === "expired" ? "active" : ""}" data-efilter="expired">Vencidos (${all.filter(x => x.days < 0).length})</button>
+          <button class="pill ${expiryFilter === "today" ? "active" : ""}" data-efilter="today">Hoy (${all.filter(x => x.days === 0).length})</button>
+          <button class="pill ${expiryFilter === "soon" ? "active" : ""}" data-efilter="soon">Próx. 3 días (${all.filter(x => x.days >= 0 && x.days <= 3).length})</button>
+        </div>
+        ${filtered.length === 0 ? `
+          <div class="empty-state">
+            <h3>Sin resultados</h3>
+            <p>No hay clientes en esta categoría.</p>
+          </div>
+        ` : filtered.map(renderExpiryCard).join("")}
+      `;
+    }
+
+    function renderExpiryCard({ acc, slot, idx, days }) {
+      const plat = getPlatform(acc.platformId);
+      const stClass = days < 0 ? "st-exp" : days <= 3 ? "st-soon" : "st-ok";
+      const stText = days < 0 ? `Vencido hace ${Math.abs(days)}d` : days === 0 ? "Vence hoy" : `En ${days}d (${fmtDate(slot.expiresAt)})`;
+      return `
+        <div class="expiry-card">
+          <div class="expiry-head">
+            <div style="min-width:0">
+              <div style="font-size:15px;font-weight:800">${esc(slot.clientName)}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px">
+                <strong style="color:${esc(plat.color)}">${esc(plat.name)}</strong> · ${acc.mode === "perfiles" ? `${esc(slot.profileName || `Perfil ${idx + 1}`)} · PIN ${esc(slot.pin || "—")}` : acc.mode === "familiar" ? esc(slot.clientEmail || "Familiar") : MODE_META[acc.mode]?.label}
+              </div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${fmtMoney(slot.price)} · WA: ${esc(slot.phone || "Sin número")}</div>
+            </div>
+            <span class="status-pill ${stClass}">${stText}</span>
+          </div>
+          <div class="expiry-actions">
+            <button class="btn-wa" data-exp-wa="${esc(acc.id)}|${idx}">WA Aviso</button>
+            <button class="btn-accent" data-slot-ren="${esc(acc.id)}|${idx}">Renovar</button>
+            <button class="btn-secondary" style="height:auto;padding:7px 8px;font-size:12px;" data-slot-edit="${esc(acc.id)}|${idx}">Editar</button>
+            <button class="btn-danger" data-slot-drop="${esc(acc.id)}|${idx}">No renovó</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============ TAB 4: FINANZAS ============
+    function renderFinanzas() {
+      const txs = state.transactions
+        .filter(t => (!financeMonth || (t.date || "").startsWith(financeMonth))
+          && (financePlatform === "all" || t.platformId === financePlatform))
+        .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+      const income = txs.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const expense = txs.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const net = income - expense;
+
+      return `
+        <div class="card">
+          <div class="form-row" style="margin-bottom:10px;">
+            <div>
+              <label class="form-label">Mes</label>
+              <input id="finMonthInput" type="month" class="form-input" value="${esc(financeMonth)}" />
+            </div>
+            <div>
+              <label class="form-label">Plataforma</label>
+              <select id="finPlatSelect" class="form-select">
+                <option value="all">Todas</option>
+                ${state.platforms.map(p => `<option value="${esc(p.id)}" ${financePlatform === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+          <div class="finance-strip" style="margin-bottom:10px;">
+            <div><div class="fin-label">Ingresos</div><div class="fin-val text-green">${fmtMoney(income)}</div></div>
+            <div><div class="fin-label">Proveedores</div><div class="fin-val text-red">${fmtMoney(expense)}</div></div>
+            <div><div class="fin-label">Ganancia</div><div class="fin-val ${net >= 0 ? "text-accent" : "text-red"}">${fmtMoney(net)}</div></div>
+          </div>
+          <button id="btnExportCSV" class="btn-secondary" style="width:100%;">⬇ Exportar movimientos (CSV)</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Movimientos (${txs.length})</div>
+          </div>
+          ${txs.length === 0 ? `<p style="font-size:13px;color:var(--text-muted);text-align:center;padding:16px 0;">Sin movimientos en este filtro.</p>` : txs.map(t => {
+            const plat = getPlatform(t.platformId);
+            return `
+              <div class="tx-item">
+                <div class="tx-info">
+                  <div class="tx-title">${esc(t.concept)}</div>
+                  <div class="tx-sub">${fmtDate(t.date)} · ${esc(plat.name)}</div>
+                </div>
+                <div class="tx-right">
+                  <span class="tx-amt ${t.type === "income" ? "text-green" : "text-red"}">${t.type === "income" ? "+" : "-"}${fmtMoney(t.amount)}</span>
+                  <button class="mini-icon-btn" title="Eliminar movimiento" data-del-tx="${esc(t.id)}">🗑</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    // ============ MODALS ============
+    function openModal(html) {
+      const container = document.getElementById("modalContainer");
+      container.innerHTML = `<div class="modal-backdrop" id="modalBackdrop"><div class="modal">${html}</div></div>`;
+      document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modalBackdrop") closeModal();
+      });
+      container.querySelectorAll("[data-close-modal]").forEach(b => b.addEventListener("click", closeModal));
+    }
+
+    function closeModal() {
+      document.getElementById("modalContainer").innerHTML = "";
+    }
+
+    // Bell Modal
+    function openBellModal(filter = "all") {
+      const alerts = getAlertSlots();
+      const list = alerts.filter(x => {
+        if (filter === "expired") return x.days < 0;
+        if (filter === "today") return x.days === 0;
+        if (filter === "soon") return x.days > 0 && x.days <= 3;
+        return true;
+      });
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Alertas de Vencimiento (${alerts.length})</div>
+          <button class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div class="pills-scroll">
+          <button class="pill ${filter === "all" ? "active" : ""}" data-bfilter="all">Todos (${alerts.length})</button>
+          <button class="pill ${filter === "expired" ? "active" : ""}" data-bfilter="expired">Vencidos (${alerts.filter(x => x.days < 0).length})</button>
+          <button class="pill ${filter === "today" ? "active" : ""}" data-bfilter="today">Hoy (${alerts.filter(x => x.days === 0).length})</button>
+          <button class="pill ${filter === "soon" ? "active" : ""}" data-bfilter="soon">Próx. 3d (${alerts.filter(x => x.days > 0 && x.days <= 3).length})</button>
+        </div>
+        ${list.length === 0 ? `<p style="font-size:13px;color:var(--text-muted);text-align:center;padding:24px 0;">¡Todo al día! No hay vencimientos en esta categoría.</p>` : list.map(renderExpiryCard).join("")}
+      `);
+      document.querySelectorAll("[data-bfilter]").forEach(b => b.addEventListener("click", () => openBellModal(b.dataset.bfilter)));
+      bindDynamicEvents(document.getElementById("modalContainer"));
+    }
+
+    // Profile Modal
+    function openProfileModal() {
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Mi Perfil Sincronizado</div>
+          <button class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;">
+          <div style="font-weight:800;font-size:15px;">${esc(currentUser?.displayName || "Usuario")}</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">${esc(currentUser?.email || "")}</div>
+          <div style="font-size:12px;color:var(--green);margin-top:8px;">● Sincronización en tiempo real activa con Firebase</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="btnBackupJSON" class="btn-secondary" style="width:100%;">⬇ Descargar respaldo completo (JSON)</button>
+          <button id="btnSignOut" class="btn-danger" style="width:100%;height:40px;font-size:13px;">Cerrar sesión</button>
+        </div>
+      `);
+      document.getElementById("btnBackupJSON").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `streamcontrol-respaldo-${todayStr()}.json`;
+        a.click();
+        showToast("Respaldo descargado");
+      });
+      document.getElementById("btnSignOut").addEventListener("click", async () => {
+        closeModal();
+        await signOut(auth);
+      });
+    }
+
+    // Add Platform Modal
+    function openAddPlatformModal() {
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Nueva Plataforma</div>
+          <button class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nombre de la plataforma</label>
+          <input id="npName" class="form-input" placeholder="Ej: ViX+, Apple TV+, Crunchyroll" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Siglas (2-3 letras)</label>
+            <input id="npShort" class="form-input" maxlength="3" placeholder="Ej: VX" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Color</label>
+            <input id="npColor" type="color" class="form-input" value="#6366f1" style="height:44px;padding:4px;" />
+          </div>
+        </div>
+        <button id="btnSavePlatform" class="btn-primary" style="width:100%;height:42px;">Guardar Plataforma</button>
+      `);
+      document.getElementById("btnSavePlatform").addEventListener("click", async () => {
+        const name = document.getElementById("npName").value.trim();
+        if (!name) return showToast("Escribe el nombre");
+        const id = name.toLowerCase().replace(/[^a-z0-9]/g, "") + "_" + uid().slice(-3);
+        const short = (document.getElementById("npShort").value.trim() || name.slice(0, 2)).toUpperCase();
+        const color = document.getElementById("npColor").value;
+        state.platforms.push({ id, name, short, color });
+        await saveState();
+        closeModal();
+        showToast("Plataforma agregada");
+      });
+    }
+
+    // Create / Edit Account Modal (with Smart Mode -> Platform rules)
+    function openAccountModal(editAccId = null) {
+      const existing = editAccId ? state.accounts.find(a => a.id === editAccId) : null;
+      let mode = existing?.mode || "perfiles";
+      let platformId = existing?.platformId || "netflix";
+
+      function allowedPlatformsForMode(m) {
+        if (m === "extra") return state.platforms.filter(p => p.id === "netflix" || p.name.toLowerCase().includes("netflix"));
+        if (m === "familiar") return state.platforms.filter(p => p.id === "spotify" || p.id === "youtube" || /spotify|youtube/i.test(p.name));
+        return state.platforms;
+      }
+
+      function renderForm() {
+        const allowed = allowedPlatformsForMode(mode);
+        if (!allowed.some(p => p.id === platformId) && allowed.length) {
+          platformId = allowed[0].id;
+        }
+        const defaultSlots = existing ? existing.slots.length : (mode === "completa" || mode === "extra" ? 1 : 5);
+        const lockSlots = mode === "completa" || mode === "extra";
+
+        openModal(`
+          <div class="modal-header">
+            <div class="modal-title">${existing ? "Editar Cuenta Madre" : "Nueva Cuenta Madre"}</div>
+            <button class="close-btn" data-close-modal>&times;</button>
+          </div>
+          ${existing ? "" : `
+            <div class="form-group">
+              <label class="form-label">1. Tipo de venta</label>
+              <div class="mode-grid">
+                ${Object.entries(MODE_META).map(([k, v]) => `
+                  <button type="button" class="mode-option ${mode === k ? "selected" : ""}" data-pick-mode="${k}">
+                    <div class="mode-opt-title">${v.label}</div>
+                    <div class="mode-opt-desc">${v.desc}</div>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          `}
+          <div class="form-group">
+            <label class="form-label">${existing ? "Plataforma" : "2. Plataforma"}</label>
+            <select id="accPlatform" class="form-select" ${existing ? "disabled" : ""}>
+              ${allowed.map(p => `<option value="${esc(p.id)}" ${p.id === platformId ? "selected" : ""}>${esc(p.name)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Correo cuenta madre</label>
+              <input id="accEmail" class="form-input" value="${esc(existing?.email || "")}" placeholder="cuenta@correo.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contraseña</label>
+              <input id="accPass" class="form-input" value="${esc(existing?.password || "")}" placeholder="Clave123" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Proveedor</label>
+              <input id="accProv" class="form-input" value="${esc(existing?.provider || "")}" placeholder="Ej: MegaStream" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fecha corte proveedor</label>
+              <input id="accCutoff" type="date" class="form-input" value="${esc(existing?.providerCutoff || addMonthsStr(todayStr(), 1))}" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Costo proveedor ($)</label>
+              <input id="accCost" type="number" step="0.01" class="form-input" value="${existing?.providerCost ?? ""}" placeholder="10.00" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Precio por cupo ($)</label>
+              <input id="accSlotPrice" type="number" step="0.01" class="form-input" value="${existing?.slotPrice ?? ""}" placeholder="3.50" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cantidad de cupos</label>
+            <input id="accSlotsCount" type="number" min="1" max="10" class="form-input" value="${defaultSlots}" ${lockSlots ? "disabled" : ""} />
+          </div>
+          <div class="profit-box">
+            <div><div class="fin-label">Costo</div><div id="calcCost" class="fin-val text-red">$0.00</div></div>
+            <div><div class="fin-label">Venta total</div><div id="calcRev" class="fin-val">$0.00</div></div>
+            <div><div class="fin-label">Ganancia est.</div><div id="calcProf" class="fin-val text-green">$0.00</div></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            ${existing ? `<button id="btnDeleteAcc" class="btn-danger" style="height:42px;padding:0 14px;">Eliminar</button>` : ""}
+            <button id="btnSaveAcc" class="btn-primary" style="flex:1;height:42px;">${existing ? "Guardar cambios" : "Crear Cuenta y Registrar Gasto"}</button>
+          </div>
+        `);
+
+        const updateCalc = () => {
+          const c = Number(document.getElementById("accCost").value || 0);
+          const p = Number(document.getElementById("accSlotPrice").value || 0);
+          const n = Number(document.getElementById("accSlotsCount").value || 1);
+          const rev = p * n;
+          const prof = rev - c;
+          document.getElementById("calcCost").textContent = fmtMoney(c);
+          document.getElementById("calcRev").textContent = fmtMoney(rev);
+          const profEl = document.getElementById("calcProf");
+          profEl.textContent = fmtMoney(prof);
+          profEl.className = `fin-val ${prof >= 0 ? "text-green" : "text-red"}`;
+        };
+        ["accCost", "accSlotPrice", "accSlotsCount"].forEach(id => document.getElementById(id).addEventListener("input", updateCalc));
+        updateCalc();
+
+        document.querySelectorAll("[data-pick-mode]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            mode = btn.dataset.pickMode;
+            renderForm();
+          });
+        });
+
+        document.getElementById("btnSaveAcc").addEventListener("click", async () => {
+          const email = document.getElementById("accEmail").value.trim();
+          const password = document.getElementById("accPass").value.trim();
+          const provider = document.getElementById("accProv").value.trim();
+          const providerCutoff = document.getElementById("accCutoff").value || addMonthsStr(todayStr(), 1);
+          const providerCost = Number(document.getElementById("accCost").value || 0);
+          const slotPrice = Number(document.getElementById("accSlotPrice").value || 0);
+          const slotsCount = Math.max(1, Number(document.getElementById("accSlotsCount").value || 1));
+          const selPlat = document.getElementById("accPlatform").value;
+
+          if (!email) return showToast("Ingresa el correo de la cuenta");
+
+          if (existing) {
+            existing.email = email;
+            existing.password = password;
+            existing.provider = provider;
+            existing.providerCutoff = providerCutoff;
+            existing.providerCost = providerCost;
+            existing.slotPrice = slotPrice;
+            if (slotsCount > existing.slots.length) {
+              while (existing.slots.length < slotsCount) existing.slots.push({ occupied: false });
+            } else if (slotsCount < existing.slots.length) {
+              existing.slots = existing.slots.slice(0, slotsCount);
+            }
+          } else {
+            const newAcc = {
+              id: uid(),
+              platformId: selPlat,
+              mode,
+              email,
+              password,
+              provider,
+              providerCutoff,
+              providerCost,
+              slotPrice,
+              slots: Array.from({ length: slotsCount }, () => ({ occupied: false }))
+            };
+            state.accounts.unshift(newAcc);
+            if (providerCost > 0) {
+              state.transactions.unshift({
+                id: uid(),
+                type: "expense",
+                date: todayStr(),
+                amount: providerCost,
+                platformId: selPlat,
+                concept: `Compra cuenta ${getPlatform(selPlat).name} (${provider || email})`
+              });
+            }
+          }
+          await saveState();
+          closeModal();
+          showToast(existing ? "Cuenta actualizada" : "Cuenta creada");
+        });
+
+        if (existing) {
+          document.getElementById("btnDeleteAcc").addEventListener("click", async () => {
+            if (!confirm("¿Eliminar esta cuenta madre y sus cupos?")) return;
+            state.accounts = state.accounts.filter(a => a.id !== existing.id);
+            await saveState();
+            closeModal();
+            showToast("Cuenta eliminada");
+          });
+        }
+      }
+      renderForm();
+    }
+
+    // Visual Sell Modal (Step-by-step or direct slot)
+    function openSellModal(preAccId = null, preSlotIdx = null) {
+      let step = preAccId ? 3 : 1;
+      let selectedPlatId = preAccId ? state.accounts.find(a => a.id === preAccId)?.platformId : null;
+      let selectedAccId = preAccId;
+      let selectedSlotIdx = preSlotIdx;
+
+      function renderSell() {
+        if (step === 1) {
+          const tiles = state.platforms.map(p => {
+            const freeCount = state.accounts
+              .filter(a => a.platformId === p.id)
+              .reduce((s, a) => s + (a.slots || []).filter(sl => !sl || !sl.occupied).length, 0);
+            return `
+              <button class="plat-tile ${freeCount === 0 ? "disabled" : ""}" data-sell-plat="${esc(p.id)}">
+                <div class="plat-badge" style="background:${esc(p.color)};width:38px;height:38px;">${esc(p.short)}</div>
+                <div style="font-size:12px;font-weight:700;">${esc(p.name)}</div>
+                <div style="font-size:11px;color:${freeCount ? "var(--green)" : "var(--text-muted)"};">${freeCount} libres</div>
+              </button>
+            `;
+          }).join("");
+
+          openModal(`
+            <div class="modal-header">
+              <div class="modal-title">Nueva Venta · Elige Plataforma</div>
+              <button class="close-btn" data-close-modal>&times;</button>
+            </div>
+            <div class="plat-grid">${tiles}</div>
+            <p style="font-size:12px;color:var(--text-muted);margin-top:12px;text-align:center;">
+              ¿No hay cupos libres? Crea una nueva cuenta madre primero.
+            </p>
+          `);
+          document.querySelectorAll("[data-sell-plat]").forEach(b => b.addEventListener("click", () => {
+            selectedPlatId = b.dataset.sellPlat;
+            step = 2;
+            renderSell();
+          }));
+          return;
+        }
+
+        if (step === 2) {
+          const accs = state.accounts.filter(a => a.platformId === selectedPlatId && (a.slots || []).some(sl => !sl || !sl.occupied));
+          const plat = getPlatform(selectedPlatId);
+          openModal(`
+            <div class="modal-header">
+              <div class="modal-title">${esc(plat.name)} · Elige Cupo Libre</div>
+              <button class="close-btn" data-close-modal>&times;</button>
+            </div>
+            ${accs.map(a => `
+              <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong style="font-size:13px;">${esc(a.email)}</strong>
+                  <span class="mode-tag ${MODE_META[a.mode]?.tagClass || ""}">${MODE_META[a.mode]?.label}</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${(a.slots || []).map((sl, i) => (!sl || !sl.occupied)
+                    ? `<button class="btn-secondary" style="height:34px;font-size:12px;" data-pick-slot="${esc(a.id)}|${i}">+ Cupo ${i + 1}</button>`
+                    : `<span style="font-size:11px;padding:6px 10px;border-radius:8px;background:var(--surface-2);color:var(--text-muted);">${esc(sl.clientName)}</span>`
+                  ).join("")}
+                </div>
+              </div>
+            `).join("")}
+            <button id="btnSellBack1" class="btn-secondary" style="width:100%;">← Cambiar plataforma</button>
+          `);
+          document.getElementById("btnSellBack1").addEventListener("click", () => { step = 1; renderSell(); });
+          document.querySelectorAll("[data-pick-slot]").forEach(b => b.addEventListener("click", () => {
+            const [aid, sidx] = b.dataset.pickSlot.split("|");
+            selectedAccId = aid;
+            selectedSlotIdx = Number(sidx);
+            step = 3;
+            renderSell();
+          }));
+          return;
+        }
+
+        // Step 3: Client form
+        const acc = state.accounts.find(a => a.id === selectedAccId);
+        if (!acc) return closeModal();
+        const plat = getPlatform(acc.platformId);
+        const randomPin = () => String(Math.floor(1000 + Math.random() * 9000));
+
+        openModal(`
+          <div class="modal-header">
+            <div class="modal-title">Vender · ${esc(plat.name)} (Cupo ${selectedSlotIdx + 1})</div>
+            <button class="close-btn" data-close-modal>&times;</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+            Cuenta: <strong style="color:var(--text)">${esc(acc.email)}</strong> · ${MODE_META[acc.mode]?.label}
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Nombre del cliente</label>
+              <input id="sClient" class="form-input" placeholder="Ej: Carlos Pérez" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">WhatsApp (con código país)</label>
+              <input id="sPhone" class="form-input" placeholder="593991234567" />
+            </div>
+          </div>
+          ${acc.mode === "perfiles" ? `
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Nombre del perfil</label>
+                <input id="sProf" class="form-input" value="Perfil ${selectedSlotIdx + 1}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">PIN</label>
+                <div class="input-with-btn">
+                  <input id="sPin" class="form-input" value="${randomPin()}" />
+                  <button type="button" id="btnGenPin" class="btn-secondary" title="Generar PIN">🎲</button>
+                </div>
+              </div>
+            </div>
+          ` : acc.mode === "familiar" ? `
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Correo del cliente</label>
+                <input id="sCliEmail" class="form-input" placeholder="cliente@gmail.com" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Clave del cliente</label>
+                <input id="sCliPass" class="form-input" placeholder="Opcional" />
+              </div>
+            </div>
+          ` : ""}
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Precio cobrado ($)</label>
+              <input id="sPrice" type="number" step="0.01" class="form-input" value="${acc.slotPrice ?? ""}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Vence el</label>
+              <input id="sExp" type="date" class="form-input" value="${addMonthsStr(todayStr(), 1)}" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button id="btnConfirmSell" class="btn-secondary" style="flex:1;height:42px;">Guardar</button>
+            <button id="btnConfirmSellWA" class="btn-primary" style="flex:1.4;height:42px;background:#16a34a;">Guardar y Enviar WA</button>
+          </div>
+        `);
+
+        if (document.getElementById("btnGenPin")) {
+          document.getElementById("btnGenPin").addEventListener("click", () => {
+            document.getElementById("sPin").value = randomPin();
+          });
+        }
+
+        const doSave = async (sendWA) => {
+          const clientName = document.getElementById("sClient").value.trim();
+          if (!clientName) return showToast("Escribe el nombre del cliente");
+          const slotData = {
+            occupied: true,
+            clientName,
+            phone: document.getElementById("sPhone").value.trim(),
+            price: Number(document.getElementById("sPrice").value || 0),
+            expiresAt: document.getElementById("sExp").value || addMonthsStr(todayStr(), 1),
+            profileName: document.getElementById("sProf")?.value.trim() || "",
+            pin: document.getElementById("sPin")?.value.trim() || "",
+            clientEmail: document.getElementById("sCliEmail")?.value.trim() || "",
+            clientPassword: document.getElementById("sCliPass")?.value.trim() || ""
+          };
+          acc.slots[selectedSlotIdx] = slotData;
+          if (slotData.price > 0) {
+            state.transactions.unshift({
+              id: uid(),
+              type: "income",
+              date: todayStr(),
+              amount: slotData.price,
+              platformId: acc.platformId,
+              concept: `Venta ${plat.name} — ${clientName}`
+            });
+          }
+          await saveState();
+          closeModal();
+          showToast("Venta registrada");
+          if (sendWA) {
+            openWhatsApp(slotData.phone, fillTemplate(getDeliveryTemplateKey(acc.mode), acc, slotData));
+          }
+        };
+
+        document.getElementById("btnConfirmSell").addEventListener("click", () => doSave(false));
+        document.getElementById("btnConfirmSellWA").addEventListener("click", () => doSave(true));
+      }
+      renderSell();
+    }
+
+    // Edit Sale Modal
+    function openEditSaleModal(accId, slotIdx) {
+      const acc = state.accounts.find(a => a.id === accId);
+      const slot = acc?.slots?.[slotIdx];
+      if (!acc || !slot) return;
+      const plat = getPlatform(acc.platformId);
+
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Editar Venta · ${esc(plat.name)}</div>
+          <button class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Cliente</label>
+            <input id="eClient" class="form-input" value="${esc(slot.clientName)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">WhatsApp</label>
+            <input id="ePhone" class="form-input" value="${esc(slot.phone || "")}" />
+          </div>
+        </div>
+        ${acc.mode === "perfiles" ? `
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Perfil</label>
+              <input id="eProf" class="form-input" value="${esc(slot.profileName || "")}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">PIN</label>
+              <input id="ePin" class="form-input" value="${esc(slot.pin || "")}" />
+            </div>
+          </div>
+        ` : acc.mode === "familiar" ? `
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Correo cliente</label>
+              <input id="eCliEmail" class="form-input" value="${esc(slot.clientEmail || "")}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Clave cliente</label>
+              <input id="eCliPass" class="form-input" value="${esc(slot.clientPassword || "")}" />
+            </div>
+          </div>
+        ` : ""}
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Precio ($)</label>
+            <input id="ePrice" type="number" step="0.01" class="form-input" value="${slot.price ?? 0}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Vence el</label>
+            <input id="eExp" type="date" class="form-input" value="${esc(slot.expiresAt || todayStr())}" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button id="btnSaveEditSale" class="btn-secondary" style="flex:1;height:42px;">Guardar</button>
+          <button id="btnSaveEditSaleWA" class="btn-primary" style="flex:1.4;height:42px;background:#16a34a;">Guardar y Reenviar WA</button>
+        </div>
+      `);
+
+      const applyEdit = async (sendWA) => {
+        slot.clientName = document.getElementById("eClient").value.trim() || slot.clientName;
+        slot.phone = document.getElementById("ePhone").value.trim();
+        slot.price = Number(document.getElementById("ePrice").value || 0);
+        slot.expiresAt = document.getElementById("eExp").value || slot.expiresAt;
+        if (document.getElementById("eProf")) slot.profileName = document.getElementById("eProf").value.trim();
+        if (document.getElementById("ePin")) slot.pin = document.getElementById("ePin").value.trim();
+        if (document.getElementById("eCliEmail")) slot.clientEmail = document.getElementById("eCliEmail").value.trim();
+        if (document.getElementById("eCliPass")) slot.clientPassword = document.getElementById("eCliPass").value.trim();
+        await saveState();
+        closeModal();
+        showToast("Venta actualizada");
+        if (sendWA) openWhatsApp(slot.phone, fillTemplate(getDeliveryTemplateKey(acc.mode), acc, slot));
+      };
+
+      document.getElementById("btnSaveEditSale").addEventListener("click", () => applyEdit(false));
+      document.getElementById("btnSaveEditSaleWA").addEventListener("click", () => applyEdit(true));
+    }
+
+    // Renew Modal (Single clean date picker + amount -> auto logs income)
+    function openRenewModal(accId, slotIdx) {
+      const acc = state.accounts.find(a => a.id === accId);
+      const slot = acc?.slots?.[slotIdx];
+      if (!acc || !slot) return;
+      const plat = getPlatform(acc.platformId);
+      const baseDate = daysUntil(slot.expiresAt) >= 0 ? slot.expiresAt : todayStr();
+      const suggestedDate = addMonthsStr(baseDate, 1);
+
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Renovar · ${esc(slot.clientName)}</div>
+          <button class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">
+          ${esc(plat.name)} · Vencimiento actual: <strong>${fmtDate(slot.expiresAt)}</strong>
+        </p>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nuevo vencimiento</label>
+            <input id="rDate" type="date" class="form-input" value="${suggestedDate}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Monto recibido ($)</label>
+            <input id="rAmount" type="number" step="0.01" class="form-input" value="${slot.price ?? acc.slotPrice ?? 0}" />
+          </div>
+        </div>
+        <button id="btnConfirmRenew" class="btn-primary" style="width:100%;height:42px;">Confirmar Renovación y Sumar a Finanzas</button>
+      `);
+
+      document.getElementById("btnConfirmRenew").addEventListener("click", async () => {
+        const newDate = document.getElementById("rDate").value;
+        const amt = Number(document.getElementById("rAmount").value || 0);
+        if (!newDate) return showToast("Selecciona la fecha");
+        slot.expiresAt = newDate;
+        if (amt > 0) {
+          state.transactions.unshift({
+            id: uid(),
+            type: "income",
+            date: todayStr(),
+            amount: amt,
+            platformId: acc.platformId,
+            concept: `Renovación ${plat.name} — ${slot.clientName}`
+          });
+        }
+        await saveState();
+        closeModal();
+        showToast("Renovado y sumado a Finanzas");
+      });
+    }
+
+    // Change Password & Notify Active Clients Modal
+    function openPasswordSecurityModal(accId, droppedClientName = null) {
+      const acc = state.accounts.find(a => a.id === accId);
+      if (!acc) return;
+      const plat = getPlatform(acc.platformId);
+      const activeOthers = (acc.slots || []).filter(s => s && s.occupied);
+
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">${droppedClientName ? "Baja y Seguridad" : "Cambiar Contraseña"}</div>
+          <button class="close-btn" data-close-modal>&times;</button>
+        </div>
+        ${droppedClientName ? `<div style="background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);padding:10px 12px;border-radius:11px;font-size:12px;color:#fcd34d;margin-bottom:12px;">
+          Cupo de <strong>${esc(droppedClientName)}</strong> liberado.${acc.mode === "familiar" ? " Recuerda retirar su correo del grupo familiar." : " Cambia la contraseña y avisa a los clientes activos."}
+        </div>` : ""}
+        <div class="form-group">
+          <label class="form-label">Nueva contraseña de ${esc(plat.name)} (${esc(acc.email)})</label>
+          <div class="input-with-btn">
+            <input id="secNewPass" class="form-input" value="${esc(acc.password || "")}" />
+            <button id="btnSaveNewPass" class="btn-primary">Guardar</button>
+          </div>
+        </div>
+        ${activeOthers.length > 0 && acc.mode !== "familiar" ? `
+          <div style="margin-top:14px;">
+            <div class="form-label">Avisar nueva clave por WhatsApp (${activeOthers.length} activos):</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+              ${activeOthers.map((sl, i) => `
+                <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--border);padding:9px 12px;border-radius:10px;">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;">${esc(sl.clientName)}</div>
+                    <div style="font-size:11px;color:var(--text-muted);">${esc(sl.profileName || "Activo")} · PIN ${esc(sl.pin || "—")}</div>
+                  </div>
+                  <button class="btn-wa" data-notify-pass="${i}">Enviar WA</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+      `);
+
+      document.getElementById("btnSaveNewPass").addEventListener("click", async () => {
+        acc.password = document.getElementById("secNewPass").value.trim();
+        await saveState();
+        showToast("Contraseña actualizada");
+      });
+
+      document.querySelectorAll("[data-notify-pass]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          acc.password = document.getElementById("secNewPass").value.trim();
+          const sl = activeOthers[Number(btn.dataset.notifyPass)];
+          openWhatsApp(sl.phone, fillTemplate("password_change", acc, sl));
+        });
+      });
+    }
+
+    // Templates Modal
+    function openTemplatesModal() {
+      const vars = ["{cliente}", "{plataforma}", "{correo}", "{clave}", "{perfil}", "{pin}", "{correo_cliente}", "{clave_cliente}", "{vencimiento}", "{precio}"];
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">Plantillas de WhatsApp</div>
+          <button class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div class="chip-row">
+          ${vars.map(v => `<span class="var-chip">${v}</span>`).join("")}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Entrega · Por Perfiles</label>
+          <textarea id="tplProf" class="form-textarea" rows="4">${esc(state.templates.delivery_profiles)}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Entrega · Familiar (Spotify / YouTube)</label>
+          <textarea id="tplFam" class="form-textarea" rows="3">${esc(state.templates.delivery_familiar)}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Entrega · Cuenta Completa / Miembro Extra</label>
+          <textarea id="tplFull" class="form-textarea" rows="3">${esc(state.templates.delivery_full)}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Recordatorio de Vencimiento</label>
+          <textarea id="tplRem" class="form-textarea" rows="3">${esc(state.templates.reminder)}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Aviso de Cambio de Contraseña</label>
+          <textarea id="tplPass" class="form-textarea" rows="3">${esc(state.templates.password_change)}</textarea>
+        </div>
+        <button id="btnSaveTpls" class="btn-primary" style="width:100%;height:42px;">Guardar Plantillas</button>
+      `);
+      document.getElementById("btnSaveTpls").addEventListener("click", async () => {
+        state.templates = {
+          delivery_profiles: document.getElementById("tplProf").value,
+          delivery_familiar: document.getElementById("tplFam").value,
+          delivery_full: document.getElementById("tplFull").value,
+          reminder: document.getElementById("tplRem").value,
+          password_change: document.getElementById("tplPass").value
+        };
+        await saveState();
+        closeModal();
+        showToast("Plantillas guardadas");
+      });
+    }
+
+    // Bind dynamic events inside container
+    function bindDynamicEvents(root = document.getElementById("mainContent")) {
+      root.querySelectorAll("[data-range]").forEach(b => b.addEventListener("click", () => { chartRange = b.dataset.range; renderAll(); }));
+      root.querySelectorAll("[data-pfilter]").forEach(b => b.addEventListener("click", () => { accountPlatformFilter = b.dataset.pfilter; renderAll(); }));
+      root.querySelectorAll("[data-efilter]").forEach(b => b.addEventListener("click", () => { expiryFilter = b.dataset.efilter; renderAll(); }));
+
+      const expSearch = root.querySelector("#expSearchInput");
+      if (expSearch) expSearch.addEventListener("input", (e) => { expirySearch = e.target.value; renderAll(); });
+
+      const btnAddPlat = root.querySelector("#btnAddPlatform");
+      if (btnAddPlat) btnAddPlat.addEventListener("click", openAddPlatformModal);
+
+      const btnNewAcc = root.querySelector("#btnNewAccount") || root.querySelector("#btnEmptyAddAcc");
+      if (btnNewAcc) btnNewAcc.addEventListener("click", () => openAccountModal(null));
+
+      root.querySelectorAll("[data-edit-acc]").forEach(b => b.addEventListener("click", () => openAccountModal(b.dataset.editAcc)));
+      root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy)));
+      root.querySelectorAll("[data-toggle-pass]").forEach(b => b.addEventListener("click", () => {
+        const id = b.dataset.togglePass;
+        revealedPasswords[id] = !revealedPasswords[id];
+        renderAll();
+      }));
+
+      root.querySelectorAll("[data-ren-prov]").forEach(b => b.addEventListener("click", async () => {
+        const acc = state.accounts.find(a => a.id === b.dataset.renProv);
+        if (!acc) return;
+        const cost = Number(acc.providerCost || 0);
+        if (!confirm(`¿Renovar cuenta con proveedor (+1 mes) y registrar gasto de ${fmtMoney(cost)}?`)) return;
+        acc.providerCutoff = addMonthsStr(acc.providerCutoff || todayStr(), 1);
+        if (cost > 0) {
+          state.transactions.unshift({
+            id: uid(),
+            type: "expense",
+            date: todayStr(),
+            amount: cost,
+            platformId: acc.platformId,
+            concept: `Renovación proveedor ${getPlatform(acc.platformId).name} (${acc.provider || acc.email})`
+          });
+        }
+        await saveState();
+        showToast("Proveedor renovado (+1 mes)");
+      }));
+
+      root.querySelectorAll("[data-chg-pass]").forEach(b => b.addEventListener("click", () => openPasswordSecurityModal(b.dataset.chgPass)));
+
+      root.querySelectorAll("[data-sell-slot]").forEach(b => b.addEventListener("click", () => {
+        const [aid, idx] = b.dataset.sellSlot.split("|");
+        openSellModal(aid, Number(idx));
+      }));
+
+      root.querySelectorAll("[data-slot-wa]").forEach(b => b.addEventListener("click", () => {
+        const [aid, idx] = b.dataset.slotWa.split("|");
+        const acc = state.accounts.find(a => a.id === aid);
+        const slot = acc?.slots?.[Number(idx)];
+        if (acc && slot) openWhatsApp(slot.phone, fillTemplate(getDeliveryTemplateKey(acc.mode), acc, slot));
+      }));
+
+      root.querySelectorAll("[data-exp-wa]").forEach(b => b.addEventListener("click", () => {
+        const [aid, idx] = b.dataset.expWa.split("|");
+        const acc = state.accounts.find(a => a.id === aid);
+        const slot = acc?.slots?.[Number(idx)];
+        if (acc && slot) openWhatsApp(slot.phone, fillTemplate("reminder", acc, slot));
+      }));
+
+      root.querySelectorAll("[data-slot-ren]").forEach(b => b.addEventListener("click", () => {
+        const [aid, idx] = b.dataset.slotRen.split("|");
+        openRenewModal(aid, Number(idx));
+      }));
+
+      root.querySelectorAll("[data-slot-edit]").forEach(b => b.addEventListener("click", () => {
+        const [aid, idx] = b.dataset.slotEdit.split("|");
+        openEditSaleModal(aid, Number(idx));
+      }));
+
+      root.querySelectorAll("[data-slot-drop]").forEach(b => b.addEventListener("click", async () => {
+        const [aid, idx] = b.dataset.slotDrop.split("|");
+        const acc = state.accounts.find(a => a.id === aid);
+        const slot = acc?.slots?.[Number(idx)];
+        if (!acc || !slot) return;
+        if (!confirm(`¿Liberar el cupo de ${slot.clientName} porque no renovó?`)) return;
+        const droppedName = slot.clientName;
+        acc.slots[Number(idx)] = { occupied: false };
+        await saveState();
+        openPasswordSecurityModal(aid, droppedName);
+      }));
+
+      // Finance bindings
+      const finM = root.querySelector("#finMonthInput");
+      if (finM) finM.addEventListener("change", (e) => { financeMonth = e.target.value; renderAll(); });
+      const finP = root.querySelector("#finPlatSelect");
+      if (finP) finP.addEventListener("change", (e) => { financePlatform = e.target.value; renderAll(); });
+      const btnCSV = root.querySelector("#btnExportCSV");
+      if (btnCSV) btnCSV.addEventListener("click", () => {
+        const rows = [["Fecha", "Tipo", "Plataforma", "Concepto", "Monto"]];
+        state.transactions.forEach(t => rows.push([t.date, t.type === "income" ? "Ingreso" : "Gasto", getPlatform(t.platformId).name, `"${(t.concept || "").replace(/"/g, '""')}"`, t.amount]));
+        const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `streamcontrol-finanzas-${financeMonth || "todo"}.csv`;
+        a.click();
+        showToast("CSV exportado");
+      });
+      root.querySelectorAll("[data-del-tx]").forEach(b => b.addEventListener("click", async () => {
+        if (!confirm("¿Eliminar este movimiento de Finanzas?")) return;
+        state.transactions = state.transactions.filter(t => t.id !== b.dataset.delTx);
+        await saveState();
+        showToast("Movimiento eliminado");
+      }));
+    }
+
+    // Static top/bottom listeners
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => { activeTab = btn.dataset.tab; renderAll(); });
+    });
+    document.getElementById("btnBell").addEventListener("click", () => openBellModal("all"));
+    document.getElementById("btnTemplates").addEventListener("click", openTemplatesModal);
+    document.getElementById("btnProfile").addEventListener("click", openProfileModal);
+    document.getElementById("btnQuickAccount").addEventListener("click", () => openAccountModal(null));
+    document.getElementById("btnQuickSell").addEventListener("click", () => openSellModal(null, null));
+  </script>
+</body>
+</html>
