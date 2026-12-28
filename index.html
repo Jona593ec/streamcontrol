@@ -330,8 +330,8 @@
     .btn-secondary:hover { background: var(--surface-3); }
 
     .btn-wa {
-      background: rgba(37, 211, 102, 0.15);
-      border: 1px solid rgba(37, 211, 102, 0.35);
+      background: rgba(37, 211, 102, 0.16);
+      border: 1px solid rgba(37, 211, 102, 0.38);
       color: #4ade80;
       font-weight: 700;
       font-size: 12px;
@@ -342,6 +342,8 @@
       justify-content: center;
       gap: 5px;
     }
+
+    .btn-wa:hover { background: rgba(37, 211, 102, 0.24); }
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.14);
@@ -419,7 +421,7 @@
     .text-yellow { color: var(--yellow); }
     .text-accent { color: #818cf8; }
 
-    /* Chart Card */
+    /* Card */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -516,7 +518,110 @@
       display: inline-block;
     }
 
-    /* Account Card (Mobile-First Stacked) */
+    /* Compact Account List Item (for 30+ accounts scalability) */
+    .account-row-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 10px;
+      display: block;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .account-row-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .account-row-card:active {
+      transform: scale(0.992);
+    }
+
+    .account-row-inner {
+      padding: 13px 14px;
+    }
+
+    .account-row-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .account-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .account-row-email {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 3px;
+    }
+
+    .account-row-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .info-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chip-green { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .chip-yellow { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .chip-red { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .chip-muted { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+    .chip-accent { background: rgba(99, 102, 241, 0.16); color: #a5b4fc; }
+
+    .chevron-right {
+      color: var(--text-muted);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Back Bar for Account Detail Screen */
+    .detail-back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 8px 13px;
+      border-radius: 11px;
+    }
+
+    .back-btn:hover { background: var(--surface-2); }
+
+    /* Account Detail Card */
     .account-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -676,110 +781,72 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 12px;
     }
 
-    /* Slots Grid */
-    .slots-header {
+    /* User Slot Cards on Detail Screen */
+    .section-header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      font-weight: 600;
+      margin: 14px 0 10px;
     }
 
-    .slots-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 8px;
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
     }
 
-    .slot-card {
-      border-radius: 12px;
-      padding: 10px;
+    .user-slot-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--surface-2);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 10px;
     }
 
-    .slot-card.free {
-      border: 1px dashed rgba(255, 255, 255, 0.2);
+    .user-slot-card.free {
+      border: 1px dashed rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.02);
+      display: flex;
       align-items: center;
-      justify-content: center;
-      min-height: 92px;
-      text-align: center;
-      color: var(--text-muted);
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
       transition: border-color 0.15s, background 0.15s;
     }
 
-    .slot-card.free:hover {
+    .user-slot-card.free:hover {
       border-color: var(--primary);
       background: rgba(229, 9, 20, 0.08);
-      color: var(--text);
     }
 
-    .slot-top {
+    .user-slot-head {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 4px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
-    .slot-client {
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .slot-detail {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .user-slot-actions {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 0.9fr 1fr;
+      gap: 6px;
     }
 
     .status-pill {
       display: inline-block;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 999px;
       width: fit-content;
+      white-space: nowrap;
     }
 
     .st-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; }
     .st-soon { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     .st-exp { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-
-    .slot-btns {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-      margin-top: 2px;
-    }
-
-    .slot-mini-btn {
-      height: 28px;
-      border-radius: 7px;
-      background: var(--surface-3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      color: var(--text);
-    }
-
-    .slot-mini-btn.wa { background: rgba(37, 211, 102, 0.18); color: #4ade80; }
-    .slot-mini-btn.ren { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
-    .slot-mini-btn.del { background: rgba(239, 68, 68, 0.18); color: #f87171; }
 
     /* Vencimientos / Alert Cards */
     .expiry-card {
@@ -800,7 +867,48 @@
 
     .expiry-actions {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 1.35fr 1fr 0.9fr 1fr;
+      gap: 6px;
+    }
+
+    /* WhatsApp Template Picker Modal */
+    .wa-option-card {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .wa-option-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .wa-option-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .wa-preview {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: pre-line;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+
+    .wa-option-btns {
+      display: flex;
       gap: 6px;
     }
 
@@ -1029,7 +1137,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .var-chip {
@@ -1212,11 +1320,13 @@
     ];
 
     const DEFAULT_TEMPLATES = {
-      delivery_profiles: "Hola {cliente} 👋\nAquí tienes tus datos de *{plataforma}*:\n\n📧 Correo: {correo}\n🔑 Clave: {clave}\n👤 Perfil: {perfil}\n🔒 PIN: {pin}\n📅 Vence: {vencimiento}\n\n¡Gracias por tu compra!",
-      delivery_familiar: "Hola {cliente} 👋\nTu acceso a *{plataforma} (Plan Familiar)* ya está activo:\n\n📧 Tu correo: {correo_cliente}\n🔑 Tu clave: {clave_cliente}\n📅 Vence: {vencimiento}\n\n¡Disfrútalo!",
-      delivery_full: "Hola {cliente} 👋\nAquí tienes los datos de tu cuenta *{plataforma}*:\n\n📧 Correo: {correo}\n🔑 Clave: {clave}\n📅 Vence: {vencimiento}\n\n¡Gracias por tu compra!",
-      reminder: "Hola {cliente} 👋\nTe recordamos que tu servicio de *{plataforma}* vence el *{vencimiento}*.\n\n💵 Valor de renovación: ${precio}\nAvísanos si deseas renovar un mes más 🙌",
-      password_change: "Hola {cliente} 👋\nPor seguridad hemos actualizado la contraseña de tu cuenta de *{plataforma}*:\n\n📧 Correo: {correo}\n🔑 Nueva clave: {clave}\n👤 Tu perfil: {perfil} | PIN: {pin}\n\nCualquier duda nos escribes."
+      delivery_profiles: "Hola {cliente} 👋\nAquí tienes los datos de tu *{servicio}*:\n\n📧 Correo: {correo}\n🔑 Clave: {clave}\n👤 Perfil: {perfil}\n🔒 PIN: {pin}\n📅 Vence: {vencimiento}\n\n¡Gracias por tu compra!",
+      delivery_familiar: "Hola {cliente} 👋\nTu acceso a *{servicio}* ya está activo:\n\n📧 Tu correo: {correo_cliente}\n🔑 Tu clave: {clave_cliente}\n📅 Vence: {vencimiento}\n\n¡Disfrútalo!",
+      delivery_full: "Hola {cliente} 👋\nAquí tienes los datos de tu *{servicio}*:\n\n📧 Correo: {correo}\n🔑 Clave: {clave}\n📅 Vence: {vencimiento}\n\n¡Gracias por tu compra!",
+      due_today: "Hola {cliente} 👋\nTe avisamos que tu *{servicio}* finaliza el día de *hoy* ({vencimiento}).\n\n💵 Valor de renovación: ${precio}\n¿Deseas renovar un mes más? Quedo atento 🙌",
+      reminder: "Hola {cliente} 👋\nTe recordamos que tu *{servicio}* vence pronto, el *{vencimiento}*.\n\n💵 Valor de renovación: ${precio}\nAvísanos si deseas renovar un mes más 🙌",
+      expired_notice: "Hola {cliente} 👋\nTu *{servicio}* venció el *{vencimiento}*.\n\n💵 Valor de renovación: ${precio}\nAvísanos si deseas renovar para mantener tu acceso activo 🙌",
+      password_change: "Hola {cliente} 👋\nPor seguridad hemos actualizado la contraseña de tu *{servicio}*:\n\n📧 Correo: {correo}\n🔑 Nueva clave: {clave}\n👤 Tu perfil: {perfil} | PIN: {pin}\n\nCualquier duda nos escribes."
     };
 
     const MODE_META = {
@@ -1225,6 +1335,8 @@
       completa: { label: "Completa", tagClass: "completa", desc: "Cuenta completa para 1 sola persona" },
       extra: { label: "Miembro Extra", tagClass: "extra", desc: "Solo Netflix (1 cupo individual)" }
     };
+
+    const WA_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;
 
     let currentUser = null;
     let unsubDoc = null;
@@ -1237,6 +1349,9 @@
 
     // UI State
     let activeTab = "inicio";
+    let selectedAccountId = null; // When non-null on 'cuentas' tab, opens dedicated account detail screen
+    let accountSearch = "";
+    let accountAvailFilter = "all"; // all | available | full
     let chartRange = "30d";
     let accountPlatformFilter = "all";
     let expiryFilter = "all";
@@ -1274,6 +1389,25 @@
       return state.platforms.find(p => p.id === id) || { id, name: id, short: (id || "PL").slice(0, 2).toUpperCase(), color: "#6366f1" };
     }
 
+    // Smart dynamic service phrase based on account mode
+    function getServicePhrase(acc) {
+      const plat = getPlatform(acc.platformId);
+      if (acc.mode === "perfiles") return `perfil de ${plat.name}`;
+      if (acc.mode === "familiar") return `plan familiar de ${plat.name}`;
+      if (acc.mode === "completa") return `cuenta completa de ${plat.name}`;
+      if (acc.mode === "extra") return `miembro extra de ${plat.name}`;
+      return `cuenta de ${plat.name}`;
+    }
+
+    function getProviderStatus(dateStr) {
+      const d = daysUntil(dateStr);
+      if (d === 999) return { text: "Prov: sin fecha", cls: "chip-muted", days: d };
+      if (d < 0) return { text: `Prov: vencido hace ${Math.abs(d)}d`, cls: "chip-red", days: d };
+      if (d === 0) return { text: "Prov: vence hoy", cls: "chip-red", days: d };
+      if (d <= 5) return { text: `Prov: quedan ${d}d`, cls: "chip-yellow", days: d };
+      return { text: `Prov: quedan ${d}d`, cls: "chip-accent", days: d };
+    }
+
     function showToast(msg) {
       const c = document.getElementById("toastContainer");
       c.innerHTML = `<div class="toast">${esc(msg)}</div>`;
@@ -1305,6 +1439,7 @@
       const map = {
         "{cliente}": slot?.clientName || "",
         "{plataforma}": plat.name,
+        "{servicio}": getServicePhrase(acc),
         "{correo}": acc.email || "",
         "{clave}": acc.password || "",
         "{perfil}": slot?.profileName || "",
@@ -1460,7 +1595,14 @@
       });
       const main = document.getElementById("mainContent");
       if (activeTab === "inicio") main.innerHTML = renderInicio();
-      else if (activeTab === "cuentas") main.innerHTML = renderCuentas();
+      else if (activeTab === "cuentas") {
+        if (selectedAccountId && state.accounts.some(a => a.id === selectedAccountId)) {
+          main.innerHTML = renderAccountDetailScreen(selectedAccountId);
+        } else {
+          selectedAccountId = null;
+          main.innerHTML = renderCuentasList();
+        }
+      }
       else if (activeTab === "vencimientos") main.innerHTML = renderVencimientos();
       else if (activeTab === "finanzas") main.innerHTML = renderFinanzas();
       bindDynamicEvents();
@@ -1598,8 +1740,8 @@
       `;
     }
 
-    // ============ TAB 2: CUENTAS ============
-    function renderCuentas() {
+    // ============ TAB 2A: CUENTAS (COMPACT LIST VIEW) ============
+    function renderCuentasList() {
       const pills = `
         <button class="pill ${accountPlatformFilter === "all" ? "active" : ""}" data-pfilter="all">Todas (${state.accounts.length})</button>
         ${state.platforms.map(p => {
@@ -1608,75 +1750,166 @@
         }).join("")}
       `;
 
-      const filtered = accountPlatformFilter === "all"
-        ? state.accounts
-        : state.accounts.filter(a => a.platformId === accountPlatformFilter);
+      const filtered = state.accounts.filter(acc => {
+        if (accountPlatformFilter !== "all" && acc.platformId !== accountPlatformFilter) return false;
+        const slots = acc.slots || [];
+        const freeCount = slots.filter(s => !s || !s.occupied).length;
+        if (accountAvailFilter === "available" && freeCount === 0) return false;
+        if (accountAvailFilter === "full" && freeCount > 0) return false;
+        if (accountSearch.trim()) {
+          const q = accountSearch.toLowerCase();
+          const platName = getPlatform(acc.platformId).name.toLowerCase();
+          const hasClient = slots.some(s => s && s.occupied && (
+            (s.clientName || "").toLowerCase().includes(q) ||
+            (s.clientEmail || "").toLowerCase().includes(q)
+          ));
+          return platName.includes(q)
+            || (acc.email || "").toLowerCase().includes(q)
+            || (acc.provider || "").toLowerCase().includes(q)
+            || hasClient;
+        }
+        return true;
+      });
 
       const cardsHtml = filtered.length === 0 ? `
         <div class="empty-state">
-          <h3>Aún no tienes cuentas aquí</h3>
-          <p>Crea tu primera cuenta madre para empezar a asignar perfiles y llevar tus ganancias.</p>
-          <button class="btn-primary" id="btnEmptyAddAcc">+ Nueva Cuenta</button>
+          <h3>No hay cuentas que coincidan</h3>
+          <p>${state.accounts.length === 0 ? "Crea tu primera cuenta madre para empezar a vender perfiles." : "Prueba cambiando el buscador o el filtro de plataforma."}</p>
+          ${state.accounts.length === 0 ? `<button class="btn-primary" id="btnEmptyAddAcc">+ Nueva Cuenta</button>` : ""}
         </div>
-      ` : filtered.map(acc => renderAccountCard(acc)).join("");
+      ` : filtered.map(renderCompactAccountRow).join("");
 
       return `
         <div class="toolbar-row">
           <button class="btn-secondary" id="btnAddPlatform">+ Plataforma</button>
           <button class="btn-primary" id="btnNewAccount">+ Nueva Cuenta</button>
         </div>
-        <div class="pills-scroll">${pills}</div>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <input id="accSearchInput" class="form-input" placeholder="Buscar por correo, cliente, proveedor o plataforma..." value="${esc(accountSearch)}" />
+        </div>
+
+        <div class="pills-scroll" style="margin-bottom:8px;">${pills}</div>
+
+        <div class="pills-scroll" style="margin-bottom:12px;">
+          <button class="pill ${accountAvailFilter === "all" ? "active" : ""}" data-availfilter="all">Todas</button>
+          <button class="pill ${accountAvailFilter === "available" ? "active" : ""}" data-availfilter="available">Con cupos libres</button>
+          <button class="pill ${accountAvailFilter === "full" ? "active" : ""}" data-availfilter="full">Completas / Llenas</button>
+        </div>
+
         ${cardsHtml}
       `;
     }
 
-    function renderAccountCard(acc) {
+    function renderCompactAccountRow(acc) {
+      const plat = getPlatform(acc.platformId);
+      const mode = MODE_META[acc.mode] || MODE_META.perfiles;
+      const slots = acc.slots || [];
+      const occupiedCount = slots.filter(s => s && s.occupied).length;
+      const freeCount = slots.length - occupiedCount;
+      const provStatus = getProviderStatus(acc.providerCutoff);
+
+      const freeChipClass = freeCount > 0 ? "chip-green" : "chip-muted";
+      const freeLabel = acc.mode === "completa"
+        ? (freeCount > 0 ? "Disponible (1/1)" : "Vendida (0 libres)")
+        : acc.mode === "extra"
+          ? (freeCount > 0 ? "1 cupo disponible" : "Ocupado (0 libres)")
+          : (freeCount > 0 ? `${freeCount} ${freeCount === 1 ? "perfil libre" : "perfiles libres"} (${occupiedCount}/${slots.length})` : `Llena (${occupiedCount}/${slots.length})`);
+
+      const alertUsers = slots.filter(s => s && s.occupied && daysUntil(s.expiresAt) <= 3).length;
+
+      return `
+        <button class="account-row-card" data-open-acc="${esc(acc.id)}">
+          <div class="account-accent-bar" style="background:${esc(plat.color)}"></div>
+          <div class="account-row-inner">
+            <div class="account-row-head">
+              <div class="plat-badge" style="background:${esc(plat.color)}">${esc(plat.short)}</div>
+              <div class="account-row-info">
+                <div class="account-name-row">
+                  <span class="account-name">${esc(plat.name)}</span>
+                  <span class="mode-tag ${mode.tagClass}">${mode.label}</span>
+                </div>
+                <div class="account-row-email">${esc(acc.email || "Sin correo")}</div>
+              </div>
+              <span class="chevron-right">›</span>
+            </div>
+            <div class="account-row-badges">
+              <span class="info-chip ${freeChipClass}">${freeLabel}</span>
+              <span class="info-chip ${provStatus.cls}">${provStatus.text}</span>
+              ${alertUsers > 0 ? `<span class="info-chip chip-red">⚠ ${alertUsers} por vencer</span>` : ""}
+            </div>
+          </div>
+        </button>
+      `;
+    }
+
+    // ============ TAB 2B: ACCOUNT DETAIL SCREEN (DEDICATED VIEW) ============
+    function renderAccountDetailScreen(accId) {
+      const acc = state.accounts.find(a => a.id === accId);
+      if (!acc) return renderCuentasList();
       const plat = getPlatform(acc.platformId);
       const mode = MODE_META[acc.mode] || MODE_META.perfiles;
       const slots = acc.slots || [];
       const occupied = slots.filter(s => s && s.occupied);
+      const freeCount = slots.length - occupied.length;
       const soldSum = occupied.reduce((s, sl) => s + Number(sl.price || 0), 0);
       const cost = Number(acc.providerCost || 0);
       const profit = soldSum - cost;
       const isRev = !!revealedPasswords[acc.id];
+      const provStatus = getProviderStatus(acc.providerCutoff);
 
       const slotsHtml = slots.map((slot, idx) => {
         if (!slot || !slot.occupied) {
-          const label = acc.mode === "completa" ? "Cuenta disponible" : acc.mode === "extra" ? "Miembro Extra libre" : `Cupo ${idx + 1} libre`;
+          const label = acc.mode === "completa" ? "Cuenta completa disponible"
+            : acc.mode === "extra" ? "Miembro Extra disponible"
+            : `Perfil / Cupo ${idx + 1} disponible`;
           return `
-            <button class="slot-card free" data-sell-slot="${esc(acc.id)}|${idx}">
-              <span style="font-size:18px;font-weight:700">+</span>
-              <span style="font-size:12px;font-weight:600">${label}</span>
+            <button class="user-slot-card free" data-sell-slot="${esc(acc.id)}|${idx}">
+              <div>
+                <div style="font-size:14px;font-weight:700;color:var(--text);">${label}</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Toca para asignar un cliente · Ref. ${fmtMoney(acc.slotPrice)}</div>
+              </div>
+              <span class="btn-primary" style="height:32px;padding:0 12px;font-size:12px;">+ Vender</span>
             </button>
           `;
         }
+
         const d = daysUntil(slot.expiresAt);
         const stClass = d < 0 ? "st-exp" : d <= 3 ? "st-soon" : "st-ok";
-        const stText = d < 0 ? `Vencido (${Math.abs(d)}d)` : d === 0 ? "Vence hoy" : `${fmtDate(slot.expiresAt)}`;
-        const detailLine = acc.mode === "familiar"
-          ? (slot.clientEmail || "Sin correo")
+        const stText = d < 0 ? `Vencido hace ${Math.abs(d)}d` : d === 0 ? "Vence hoy" : `Vence ${fmtDate(slot.expiresAt)} (en ${d}d)`;
+
+        const detailSub = acc.mode === "familiar"
+          ? `Correo: ${slot.clientEmail || "—"}${slot.clientPassword ? ` · Clave: ${slot.clientPassword}` : ""}`
           : acc.mode === "perfiles"
-            ? `${slot.profileName || `Perfil ${idx + 1}`} · PIN ${slot.pin || "—"}`
-            : fmtMoney(slot.price);
+            ? `${slot.profileName || `Perfil ${idx + 1}`} · PIN: ${slot.pin || "—"}`
+            : `${mode.label}`;
 
         return `
-          <div class="slot-card">
-            <div class="slot-top">
-              <span class="slot-client">${esc(slot.clientName)}</span>
+          <div class="user-slot-card">
+            <div class="user-slot-head">
+              <div style="min-width:0;">
+                <div style="font-size:15px;font-weight:800;">${esc(slot.clientName)}</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${esc(detailSub)}</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${fmtMoney(slot.price)} · WA: ${esc(slot.phone || "Sin número")}</div>
+              </div>
+              <span class="status-pill ${stClass}">${stText}</span>
             </div>
-            <div class="slot-detail">${esc(detailLine)}</div>
-            <span class="status-pill ${stClass}">${stText}</span>
-            <div class="slot-btns">
-              <button class="slot-mini-btn wa" title="Enviar datos por WA" data-slot-wa="${esc(acc.id)}|${idx}">WA</button>
-              <button class="slot-mini-btn ren" title="Renovar" data-slot-ren="${esc(acc.id)}|${idx}">+1m</button>
-              <button class="slot-mini-btn" title="Editar venta" data-slot-edit="${esc(acc.id)}|${idx}">✎</button>
-              <button class="slot-mini-btn del" title="No renovó" data-slot-drop="${esc(acc.id)}|${idx}">✕</button>
+            <div class="user-slot-actions">
+              <button class="btn-wa" data-wa-menu="${esc(acc.id)}|${idx}">${WA_ICON_SVG} WhatsApp</button>
+              <button class="btn-accent" data-slot-ren="${esc(acc.id)}|${idx}">Renovar</button>
+              <button class="btn-secondary" style="height:auto;padding:7px 8px;font-size:12px;" data-slot-edit="${esc(acc.id)}|${idx}">Editar</button>
+              <button class="btn-danger" data-slot-drop="${esc(acc.id)}|${idx}">Baja</button>
             </div>
           </div>
         `;
       }).join("");
 
       return `
+        <div class="detail-back-bar">
+          <button id="btnBackToAccounts" class="back-btn">← Volver a Cuentas</button>
+          <button class="btn-secondary" style="height:36px;padding:0 12px;font-size:12px;" data-edit-acc="${esc(acc.id)}">✎ Editar Cuenta</button>
+        </div>
+
         <div class="account-card">
           <div class="account-accent-bar" style="background:${esc(plat.color)}"></div>
           <div class="account-body">
@@ -1691,7 +1924,7 @@
                   <div class="account-sub">Prov: ${esc(acc.provider || "—")} · Corte: ${fmtDate(acc.providerCutoff)}</div>
                 </div>
               </div>
-              <button class="btn-secondary" style="height:32px;padding:0 10px;font-size:12px;" data-edit-acc="${esc(acc.id)}">Editar</button>
+              <span class="info-chip ${provStatus.cls}">${provStatus.text}</span>
             </div>
 
             <div class="cred-box">
@@ -1726,17 +1959,18 @@
             </div>
 
             <div class="account-actions-row">
-              <button class="btn-secondary" style="height:34px;font-size:12px;" data-ren-prov="${esc(acc.id)}">↻ Renovar Prov. (+1m)</button>
-              <button class="btn-secondary" style="height:34px;font-size:12px;" data-chg-pass="${esc(acc.id)}">🔑 Cambiar Clave</button>
+              <button class="btn-secondary" style="height:36px;font-size:12px;" data-ren-prov="${esc(acc.id)}">↻ Renovar Prov. (+1m)</button>
+              <button class="btn-secondary" style="height:36px;font-size:12px;" data-chg-pass="${esc(acc.id)}">🔑 Cambiar Clave</button>
             </div>
-
-            <div class="slots-header">
-              <span>Cupos ocupados: ${occupied.length} / ${slots.length}</span>
-              <span>Precio ref: ${fmtMoney(acc.slotPrice)}</span>
-            </div>
-            <div class="slots-grid">${slotsHtml}</div>
           </div>
         </div>
+
+        <div class="section-header-row">
+          <div class="section-title">Usuarios / Perfiles (${occupied.length}/${slots.length})</div>
+          <span class="info-chip ${freeCount > 0 ? "chip-green" : "chip-muted"}">${freeCount} disponibles</span>
+        </div>
+
+        ${slotsHtml}
       `;
     }
 
@@ -1793,10 +2027,10 @@
             <span class="status-pill ${stClass}">${stText}</span>
           </div>
           <div class="expiry-actions">
-            <button class="btn-wa" data-exp-wa="${esc(acc.id)}|${idx}">WA Aviso</button>
+            <button class="btn-wa" data-wa-menu="${esc(acc.id)}|${idx}">${WA_ICON_SVG} WhatsApp</button>
             <button class="btn-accent" data-slot-ren="${esc(acc.id)}|${idx}">Renovar</button>
             <button class="btn-secondary" style="height:auto;padding:7px 8px;font-size:12px;" data-slot-edit="${esc(acc.id)}|${idx}">Editar</button>
-            <button class="btn-danger" data-slot-drop="${esc(acc.id)}|${idx}">No renovó</button>
+            <button class="btn-danger" data-slot-drop="${esc(acc.id)}|${idx}">Baja</button>
           </div>
         </div>
       `;
@@ -1871,6 +2105,63 @@
 
     function closeModal() {
       document.getElementById("modalContainer").innerHTML = "";
+    }
+
+    // Multi-Template WhatsApp Picker Modal
+    function openWhatsAppPickerModal(accId, slotIdx) {
+      const acc = state.accounts.find(a => a.id === accId);
+      const slot = acc?.slots?.[slotIdx];
+      if (!acc || !slot) return;
+
+      const deliveryKey = getDeliveryTemplateKey(acc.mode);
+      const options = [
+        { key: deliveryKey, title: "📦 Entrega de datos", badge: getServicePhrase(acc) },
+        { key: "due_today", title: "⏰ Finaliza hoy — ¿Desea renovar?", badge: "Vence hoy" },
+        { key: "reminder", title: "🔔 Recordatorio próximo a vencer", badge: "Aviso previo" },
+        { key: "expired_notice", title: "⚠️ Servicio vencido", badge: "Vencido" }
+      ];
+      if (acc.mode !== "familiar") {
+        options.push({ key: "password_change", title: "🔑 Nueva contraseña", badge: "Seguridad" });
+      }
+
+      openModal(`
+        <div class="modal-header">
+          <div class="modal-title">WhatsApp · ${esc(slot.clientName)}</div>
+          <button class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+          Elige la plantilla para <strong style="color:var(--text)">${esc(getServicePhrase(acc))}</strong> (${esc(slot.phone || "Sin número")}).
+        </div>
+        ${options.map(opt => {
+          const msg = fillTemplate(opt.key, acc, slot);
+          return `
+            <div class="wa-option-card">
+              <div class="wa-option-top">
+                <span class="wa-option-title">${opt.title}</span>
+                <span class="mode-tag">${esc(opt.badge)}</span>
+              </div>
+              <div class="wa-preview">${esc(msg)}</div>
+              <div class="wa-option-btns">
+                <button class="btn-wa" style="flex:1;" data-send-wa-tpl="${opt.key}">${WA_ICON_SVG} Enviar por WhatsApp</button>
+                <button class="btn-secondary" style="height:32px;padding:0 10px;font-size:12px;" data-copy-wa-tpl="${opt.key}">Copiar</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `);
+
+      document.querySelectorAll("[data-send-wa-tpl]").forEach(b => {
+        b.addEventListener("click", () => {
+          const msg = fillTemplate(b.dataset.sendWaTpl, acc, slot);
+          openWhatsApp(slot.phone, msg);
+        });
+      });
+      document.querySelectorAll("[data-copy-wa-tpl]").forEach(b => {
+        b.addEventListener("click", () => {
+          const msg = fillTemplate(b.dataset.copyWaTpl, acc, slot);
+          copyText(msg, "Mensaje copiado");
+        });
+      });
     }
 
     // Bell Modal
@@ -2135,6 +2426,7 @@
           document.getElementById("btnDeleteAcc").addEventListener("click", async () => {
             if (!confirm("¿Eliminar esta cuenta madre y sus cupos?")) return;
             state.accounts = state.accounts.filter(a => a.id !== existing.id);
+            if (selectedAccountId === existing.id) selectedAccountId = null;
             await saveState();
             closeModal();
             showToast("Cuenta eliminada");
@@ -2144,7 +2436,7 @@
       renderForm();
     }
 
-    // Visual Sell Modal (Step-by-step or direct slot)
+    // Visual Sell Modal
     function openSellModal(preAccId = null, preSlotIdx = null) {
       let step = preAccId ? 3 : 1;
       let selectedPlatId = preAccId ? state.accounts.find(a => a.id === preAccId)?.platformId : null;
@@ -2194,8 +2486,8 @@
             </div>
             ${accs.map(a => `
               <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                  <strong style="font-size:13px;">${esc(a.email)}</strong>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;">
+                  <strong style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.email)}</strong>
                   <span class="mode-tag ${MODE_META[a.mode]?.tagClass || ""}">${MODE_META[a.mode]?.label}</span>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -2219,7 +2511,6 @@
           return;
         }
 
-        // Step 3: Client form
         const acc = state.accounts.find(a => a.id === selectedAccId);
         if (!acc) return closeModal();
         const plat = getPlatform(acc.platformId);
@@ -2410,7 +2701,7 @@
       document.getElementById("btnSaveEditSaleWA").addEventListener("click", () => applyEdit(true));
     }
 
-    // Renew Modal (Single clean date picker + amount -> auto logs income)
+    // Renew Modal
     function openRenewModal(accId, slotIdx) {
       const acc = state.accounts.find(a => a.id === accId);
       const slot = acc?.slots?.[slotIdx];
@@ -2493,7 +2784,7 @@
                     <div style="font-size:13px;font-weight:700;">${esc(sl.clientName)}</div>
                     <div style="font-size:11px;color:var(--text-muted);">${esc(sl.profileName || "Activo")} · PIN ${esc(sl.pin || "—")}</div>
                   </div>
-                  <button class="btn-wa" data-notify-pass="${i}">Enviar WA</button>
+                  <button class="btn-wa" data-notify-pass="${i}">${WA_ICON_SVG} Enviar</button>
                 </div>
               `).join("")}
             </div>
@@ -2516,13 +2807,16 @@
       });
     }
 
-    // Templates Modal
+    // Templates Modal (includes {servicio}, due_today, expired_notice)
     function openTemplatesModal() {
-      const vars = ["{cliente}", "{plataforma}", "{correo}", "{clave}", "{perfil}", "{pin}", "{correo_cliente}", "{clave_cliente}", "{vencimiento}", "{precio}"];
+      const vars = ["{cliente}", "{servicio}", "{plataforma}", "{correo}", "{clave}", "{perfil}", "{pin}", "{correo_cliente}", "{clave_cliente}", "{vencimiento}", "{precio}"];
       openModal(`
         <div class="modal-header">
           <div class="modal-title">Plantillas de WhatsApp</div>
           <button class="close-btn" data-close-modal>&times;</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+          <strong style="color:#a5b4fc">{servicio}</strong> se adapta solo según la cuenta (ej: <em>perfil de Netflix</em>, <em>cuenta completa de Max</em>, <em>plan familiar de Spotify</em>).
         </div>
         <div class="chip-row">
           ${vars.map(v => `<span class="var-chip">${v}</span>`).join("")}
@@ -2540,8 +2834,16 @@
           <textarea id="tplFull" class="form-textarea" rows="3">${esc(state.templates.delivery_full)}</textarea>
         </div>
         <div class="form-group">
-          <label class="form-label">Recordatorio de Vencimiento</label>
+          <label class="form-label">Finaliza Hoy — ¿Desea renovar?</label>
+          <textarea id="tplDueToday" class="form-textarea" rows="3">${esc(state.templates.due_today)}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Recordatorio Próximo a Vencer</label>
           <textarea id="tplRem" class="form-textarea" rows="3">${esc(state.templates.reminder)}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Aviso de Servicio Vencido</label>
+          <textarea id="tplExpired" class="form-textarea" rows="3">${esc(state.templates.expired_notice)}</textarea>
         </div>
         <div class="form-group">
           <label class="form-label">Aviso de Cambio de Contraseña</label>
@@ -2554,7 +2856,9 @@
           delivery_profiles: document.getElementById("tplProf").value,
           delivery_familiar: document.getElementById("tplFam").value,
           delivery_full: document.getElementById("tplFull").value,
+          due_today: document.getElementById("tplDueToday").value,
           reminder: document.getElementById("tplRem").value,
+          expired_notice: document.getElementById("tplExpired").value,
           password_change: document.getElementById("tplPass").value
         };
         await saveState();
@@ -2567,10 +2871,42 @@
     function bindDynamicEvents(root = document.getElementById("mainContent")) {
       root.querySelectorAll("[data-range]").forEach(b => b.addEventListener("click", () => { chartRange = b.dataset.range; renderAll(); }));
       root.querySelectorAll("[data-pfilter]").forEach(b => b.addEventListener("click", () => { accountPlatformFilter = b.dataset.pfilter; renderAll(); }));
+      root.querySelectorAll("[data-availfilter]").forEach(b => b.addEventListener("click", () => { accountAvailFilter = b.dataset.availfilter; renderAll(); }));
       root.querySelectorAll("[data-efilter]").forEach(b => b.addEventListener("click", () => { expiryFilter = b.dataset.efilter; renderAll(); }));
 
+      const accSearch = root.querySelector("#accSearchInput");
+      if (accSearch) {
+        accSearch.addEventListener("input", (e) => {
+          const pos = e.target.selectionStart;
+          accountSearch = e.target.value;
+          renderAll();
+          const newInput = document.getElementById("accSearchInput");
+          if (newInput) { newInput.focus(); newInput.setSelectionRange(pos, pos); }
+        });
+      }
+
       const expSearch = root.querySelector("#expSearchInput");
-      if (expSearch) expSearch.addEventListener("input", (e) => { expirySearch = e.target.value; renderAll(); });
+      if (expSearch) {
+        expSearch.addEventListener("input", (e) => {
+          const pos = e.target.selectionStart;
+          expirySearch = e.target.value;
+          renderAll();
+          const newInput = document.getElementById("expSearchInput");
+          if (newInput) { newInput.focus(); newInput.setSelectionRange(pos, pos); }
+        });
+      }
+
+      root.querySelectorAll("[data-open-acc]").forEach(b => b.addEventListener("click", () => {
+        selectedAccountId = b.dataset.openAcc;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+
+      const btnBack = root.querySelector("#btnBackToAccounts");
+      if (btnBack) btnBack.addEventListener("click", () => {
+        selectedAccountId = null;
+        renderAll();
+      });
 
       const btnAddPlat = root.querySelector("#btnAddPlatform");
       if (btnAddPlat) btnAddPlat.addEventListener("click", openAddPlatformModal);
@@ -2613,18 +2949,9 @@
         openSellModal(aid, Number(idx));
       }));
 
-      root.querySelectorAll("[data-slot-wa]").forEach(b => b.addEventListener("click", () => {
-        const [aid, idx] = b.dataset.slotWa.split("|");
-        const acc = state.accounts.find(a => a.id === aid);
-        const slot = acc?.slots?.[Number(idx)];
-        if (acc && slot) openWhatsApp(slot.phone, fillTemplate(getDeliveryTemplateKey(acc.mode), acc, slot));
-      }));
-
-      root.querySelectorAll("[data-exp-wa]").forEach(b => b.addEventListener("click", () => {
-        const [aid, idx] = b.dataset.expWa.split("|");
-        const acc = state.accounts.find(a => a.id === aid);
-        const slot = acc?.slots?.[Number(idx)];
-        if (acc && slot) openWhatsApp(slot.phone, fillTemplate("reminder", acc, slot));
+      root.querySelectorAll("[data-wa-menu]").forEach(b => b.addEventListener("click", () => {
+        const [aid, idx] = b.dataset.waMenu.split("|");
+        openWhatsAppPickerModal(aid, Number(idx));
       }));
 
       root.querySelectorAll("[data-slot-ren]").forEach(b => b.addEventListener("click", () => {
@@ -2675,7 +3002,11 @@
 
     // Static top/bottom listeners
     document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => { activeTab = btn.dataset.tab; renderAll(); });
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        if (activeTab !== "cuentas") selectedAccountId = null;
+        renderAll();
+      });
     });
     document.getElementById("btnBell").addEventListener("click", () => openBellModal("all"));
     document.getElementById("btnTemplates").addEventListener("click", openTemplatesModal);
