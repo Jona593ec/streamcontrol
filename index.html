@@ -1603,8 +1603,15 @@
       return getAllOccupiedSlots().filter(x => x.days <= 3);
     }
 
+    function getAlertProviders() {
+      return state.accounts
+        .map(acc => ({ acc, days: daysUntil(acc.providerCutoff) }))
+        .filter(x => x.days <= 3)
+        .sort((a, b) => a.days - b.days);
+    }
+
     function updateBadges() {
-      const count = getAlertSlots().length;
+      const count = getAlertSlots().length + getAlertProviders().length;
       const bellBadge = document.getElementById("bellBadge");
       const navBadge = document.getElementById("navExpBadge");
       if (count > 0) {
@@ -2007,12 +2014,42 @@
     // ============ TAB 3: VENCIMIENTOS ============
     function renderVencimientos() {
       const all = getAllOccupiedSlots();
+      const provAlerts = getAlertProviders();
+      const allProvs = state.accounts
+        .map(acc => ({ acc, days: daysUntil(acc.providerCutoff) }))
+        .filter(x => x.days !== 999)
+        .sort((a, b) => a.days - b.days);
+
+      const q = expirySearch.trim().toLowerCase();
+
+      if (expiryFilter === "providers") {
+        const pList = allProvs.filter(item => {
+          if (!q) return true;
+          const plat = getPlatform(item.acc.platformId).name.toLowerCase();
+          return plat.includes(q) || (item.acc.email || "").toLowerCase().includes(q) || (item.acc.provider || "").toLowerCase().includes(q);
+        });
+        return `
+          <div class="form-group">
+            <input id="expSearchInput" class="form-input" placeholder="Buscar cliente, proveedor, plataforma o correo..." value="${esc(expirySearch)}" />
+          </div>
+          <div class="pills-scroll">
+            <button class="pill" data-efilter="all">Clientes (${all.length})</button>
+            <button class="pill active" data-efilter="providers">Proveedores (${provAlerts.length})</button>
+            <button class="pill" data-efilter="expired">Vencidos (${all.filter(x => x.days < 0).length})</button>
+            <button class="pill" data-efilter="today">Hoy (${all.filter(x => x.days === 0).length})</button>
+            <button class="pill" data-efilter="soon">Próx. 3 días (${all.filter(x => x.days >= 0 && x.days <= 3).length})</button>
+          </div>
+          ${pList.length === 0 ? `
+            <div class="empty-state"><h3>Sin proveedores</h3><p>No hay cuentas con fecha de corte registrada.</p></div>
+          ` : pList.map(renderProviderAlertCard).join("")}
+        `;
+      }
+
       const filtered = all.filter(item => {
         if (expiryFilter === "expired" && item.days >= 0) return false;
         if (expiryFilter === "today" && item.days !== 0) return false;
         if (expiryFilter === "soon" && (item.days < 0 || item.days > 3)) return false;
-        if (expirySearch.trim()) {
-          const q = expirySearch.toLowerCase();
+        if (q) {
           const plat = getPlatform(item.acc.platformId).name.toLowerCase();
           return (item.slot.clientName || "").toLowerCase().includes(q)
             || plat.includes(q)
@@ -2023,10 +2060,11 @@
 
       return `
         <div class="form-group">
-          <input id="expSearchInput" class="form-input" placeholder="Buscar cliente, plataforma o correo..." value="${esc(expirySearch)}" />
+          <input id="expSearchInput" class="form-input" placeholder="Buscar cliente, proveedor, plataforma o correo..." value="${esc(expirySearch)}" />
         </div>
         <div class="pills-scroll">
-          <button class="pill ${expiryFilter === "all" ? "active" : ""}" data-efilter="all">Todos (${all.length})</button>
+          <button class="pill ${expiryFilter === "all" ? "active" : ""}" data-efilter="all">Clientes (${all.length})</button>
+          <button class="pill ${expiryFilter === "providers" ? "active" : ""}" data-efilter="providers">Proveedores (${provAlerts.length})</button>
           <button class="pill ${expiryFilter === "expired" ? "active" : ""}" data-efilter="expired">Vencidos (${all.filter(x => x.days < 0).length})</button>
           <button class="pill ${expiryFilter === "today" ? "active" : ""}" data-efilter="today">Hoy (${all.filter(x => x.days === 0).length})</button>
           <button class="pill ${expiryFilter === "soon" ? "active" : ""}" data-efilter="soon">Próx. 3 días (${all.filter(x => x.days >= 0 && x.days <= 3).length})</button>
@@ -2061,6 +2099,28 @@
             <button class="btn-accent" data-slot-ren="${esc(acc.id)}|${idx}">Renovar</button>
             <button class="btn-secondary" style="height:auto;padding:7px 8px;font-size:12px;" data-slot-edit="${esc(acc.id)}|${idx}">Editar</button>
             <button class="btn-danger" data-slot-drop="${esc(acc.id)}|${idx}">Baja</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProviderAlertCard({ acc, days }) {
+      const plat = getPlatform(acc.platformId);
+      const stClass = days < 0 ? "st-exp" : days <= 3 ? "st-soon" : "st-ok";
+      const stText = days < 0 ? `Prov. vencido hace ${Math.abs(days)}d` : days === 0 ? "Prov. vence hoy" : `Prov. en ${days}d (${fmtDate(acc.providerCutoff)})`;
+      return `
+        <div class="expiry-card" style="border-left:3px solid ${esc(plat.color)};">
+          <div class="expiry-head">
+            <div style="min-width:0">
+              <div style="font-size:15px;font-weight:800">Proveedor · ${esc(plat.name)}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${esc(acc.email || "Sin correo")}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Prov: ${esc(acc.provider || "—")} · Costo: ${fmtMoney(acc.providerCost)}</div>
+            </div>
+            <span class="status-pill ${stClass}">${stText}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button class="btn-accent" data-ren-prov="${esc(acc.id)}">↻ Renovar Prov. (+1m)</button>
+            <button class="btn-secondary" style="height:auto;padding:7px 8px;font-size:12px;" data-jump-acc="${esc(acc.id)}">Ver Cuenta</button>
           </div>
         </div>
       `;
@@ -2197,24 +2257,42 @@
     // Bell Modal
     function openBellModal(filter = "all") {
       const alerts = getAlertSlots();
+      const provAlerts = getAlertProviders();
+      const totalCount = alerts.length + provAlerts.length;
+
       const list = alerts.filter(x => {
+        if (filter === "providers") return false;
         if (filter === "expired") return x.days < 0;
         if (filter === "today") return x.days === 0;
         if (filter === "soon") return x.days > 0 && x.days <= 3;
         return true;
       });
+
+      const showProvs = filter === "all" || filter === "providers"
+        ? provAlerts
+        : filter === "expired"
+          ? provAlerts.filter(x => x.days < 0)
+          : filter === "today"
+            ? provAlerts.filter(x => x.days === 0)
+            : provAlerts.filter(x => x.days > 0 && x.days <= 3);
+
+      const contentHtml = (list.length === 0 && showProvs.length === 0)
+        ? `<p style="font-size:13px;color:var(--text-muted);text-align:center;padding:24px 0;">¡Todo al día! No hay vencimientos en esta categoría.</p>`
+        : `${showProvs.map(renderProviderAlertCard).join("")}${list.map(renderExpiryCard).join("")}`;
+
       openModal(`
         <div class="modal-header">
-          <div class="modal-title">Alertas de Vencimiento (${alerts.length})</div>
+          <div class="modal-title">Alertas de Vencimiento (${totalCount})</div>
           <button class="close-btn" data-close-modal>&times;</button>
         </div>
         <div class="pills-scroll">
-          <button class="pill ${filter === "all" ? "active" : ""}" data-bfilter="all">Todos (${alerts.length})</button>
-          <button class="pill ${filter === "expired" ? "active" : ""}" data-bfilter="expired">Vencidos (${alerts.filter(x => x.days < 0).length})</button>
-          <button class="pill ${filter === "today" ? "active" : ""}" data-bfilter="today">Hoy (${alerts.filter(x => x.days === 0).length})</button>
-          <button class="pill ${filter === "soon" ? "active" : ""}" data-bfilter="soon">Próx. 3d (${alerts.filter(x => x.days > 0 && x.days <= 3).length})</button>
+          <button class="pill ${filter === "all" ? "active" : ""}" data-bfilter="all">Todos (${totalCount})</button>
+          <button class="pill ${filter === "providers" ? "active" : ""}" data-bfilter="providers">Proveedores (${provAlerts.length})</button>
+          <button class="pill ${filter === "expired" ? "active" : ""}" data-bfilter="expired">Vencidos (${alerts.filter(x => x.days < 0).length + provAlerts.filter(x => x.days < 0).length})</button>
+          <button class="pill ${filter === "today" ? "active" : ""}" data-bfilter="today">Hoy (${alerts.filter(x => x.days === 0).length + provAlerts.filter(x => x.days === 0).length})</button>
+          <button class="pill ${filter === "soon" ? "active" : ""}" data-bfilter="soon">Próx. 3d (${alerts.filter(x => x.days > 0 && x.days <= 3).length + provAlerts.filter(x => x.days > 0 && x.days <= 3).length})</button>
         </div>
-        ${list.length === 0 ? `<p style="font-size:13px;color:var(--text-muted);text-align:center;padding:24px 0;">¡Todo al día! No hay vencimientos en esta categoría.</p>` : list.map(renderExpiryCard).join("")}
+        ${contentHtml}
       `);
       document.querySelectorAll("[data-bfilter]").forEach(b => b.addEventListener("click", () => openBellModal(b.dataset.bfilter)));
       bindDynamicEvents(document.getElementById("modalContainer"));
@@ -2982,6 +3060,14 @@
 
       root.querySelectorAll("[data-open-acc]").forEach(b => b.addEventListener("click", () => {
         selectedAccountId = b.dataset.openAcc;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+
+      root.querySelectorAll("[data-jump-acc]").forEach(b => b.addEventListener("click", () => {
+        closeModal();
+        activeTab = "cuentas";
+        selectedAccountId = b.dataset.jumpAcc;
         renderAll();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }));

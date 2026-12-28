@@ -29,6 +29,12 @@ function getPlatformName(platforms, id) {
   return found ? found.name : (id || "Streaming");
 }
 
+function formatList(items, max = 3) {
+  const sample = items.slice(0, max).join(", ");
+  const extra = items.length > max ? ` y ${items.length - max} más` : "";
+  return `${sample}${extra}`;
+}
+
 async function run() {
   const today = getEcuadorToday();
   console.log("Revisando vencimientos para fecha (Ecuador):", today);
@@ -53,47 +59,58 @@ async function run() {
     const dueToday = [];
     const overdue = [];
     const providerToday = [];
+    const providerOverdue = [];
 
     for (const acc of accounts) {
       const platName = getPlatformName(platforms, acc.platformId);
-      if (acc.providerCutoff === today) {
-        providerToday.push(`${platName} (${acc.provider || acc.email || "Prov."})`);
+      const accLabel = acc.email || acc.provider || "Cuenta";
+
+      if (acc.providerCutoff) {
+        if (acc.providerCutoff === today) {
+          providerToday.push(`${platName} (${accLabel})`);
+        } else if (acc.providerCutoff < today) {
+          providerOverdue.push(`${platName} (${accLabel})`);
+        }
       }
+
       for (const slot of (acc.slots || [])) {
         if (!slot || !slot.occupied || !slot.expiresAt) continue;
+        const itemLabel = `${platName} - ${slot.clientName}`;
         if (slot.expiresAt === today) {
-          dueToday.push(`${platName} - ${slot.clientName}`);
+          dueToday.push(itemLabel);
         } else if (slot.expiresAt < today) {
-          overdue.push(`${platName} - ${slot.clientName}`);
+          overdue.push(itemLabel);
         }
       }
     }
 
-    if (dueToday.length === 0 && overdue.length === 0 && providerToday.length === 0) {
+    const totalAlerts = dueToday.length + overdue.length + providerToday.length + providerOverdue.length;
+    if (totalAlerts === 0) {
       console.log(`Usuario ${docSnap.id}: sin vencimientos hoy.`);
       continue;
     }
 
-    const parts = [];
+    const lines = [];
     if (dueToday.length > 0) {
-      const sample = dueToday.slice(0, 4).join(", ");
-      const extra = dueToday.length > 4 ? ` y ${dueToday.length - 4} más` : "";
-      parts.push(`Caducan hoy (${dueToday.length}): ${sample}${extra}.`);
+      lines.push(`Hoy (${dueToday.length}): ${formatList(dueToday)}`);
     }
     if (overdue.length > 0) {
-      parts.push(`Vencidos pendientes: ${overdue.length}.`);
+      lines.push(`Vencidos (${overdue.length}): ${formatList(overdue)}`);
     }
     if (providerToday.length > 0) {
-      parts.push(`Proveedor vence hoy: ${providerToday.slice(0, 2).join(", ")}.`);
+      lines.push(`Prov. hoy (${providerToday.length}): ${formatList(providerToday, 2)}`);
+    }
+    if (providerOverdue.length > 0) {
+      lines.push(`Prov. vencido (${providerOverdue.length}): ${formatList(providerOverdue, 2)}`);
     }
 
     const title = dueToday.length > 0
-      ? `StreamControl: ${dueToday.length} cuenta(s) caducan hoy`
-      : providerToday.length > 0
-        ? `StreamControl: ${providerToday.length} proveedor(es) vencen hoy`
-        : `StreamControl: ${overdue.length} cuenta(s) vencidas`;
+      ? `StreamControl: ${dueToday.length} cliente(s) caducan hoy`
+      : overdue.length > 0
+        ? `StreamControl: ${overdue.length} cliente(s) vencido(s)`
+        : `StreamControl: ${providerToday.length + providerOverdue.length} proveedor(es) por renovar`;
 
-    const body = parts.join(" ");
+    const body = lines.join("\n");
 
     const response = await admin.messaging().sendEachForMulticast({
       tokens,
@@ -112,7 +129,6 @@ async function run() {
 
     console.log(`Enviadas: ${response.successCount} | Fallidas: ${response.failureCount}`);
 
-    // Limpiar tokens caducados automáticamente
     const validTokens = [];
     response.responses.forEach((res, i) => {
       if (res.success) {
