@@ -9,7 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="StreamControl" />
   <title>StreamControl — Gestión de Streaming</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e50914'/%3E%3Cpath d='M24 18l22 14-22 14V18z' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22StreamControl%22%2C%22short_name%22%3A%22StreamControl%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0d14%22%2C%22theme_color%22%3A%22%230b0d14%22%7D" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg: #0b0d14;
@@ -1292,6 +1293,12 @@
       setDoc,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+    import {
+      getMessaging,
+      getToken,
+      onMessage,
+      isSupported
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAMe-EXzUGoFlinqgVIvdtGHtFmf4bekV0",
@@ -1306,6 +1313,25 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    const VAPID_KEY = "BD8VLh1K4kf8BijsLLvRQs0AqTtf5KswzRALY4eeHdSQbsadXyB9s9F1B9EwZewexJECPEactktntwMgi7ZbalY";
+    let messagingInstance = null;
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./firebase-messaging-sw.js", { scope: "./" }).catch((err) => {
+        console.warn("SW register warning:", err);
+      });
+    }
+
+    isSupported().then((supported) => {
+      if (supported) {
+        messagingInstance = getMessaging(app);
+        onMessage(messagingInstance, (payload) => {
+          const title = payload.notification?.title || "StreamControl";
+          const body = payload.notification?.body || "Tienes vencimientos hoy";
+          showToast(`${title}: ${body}`);
+        });
+      }
+    }).catch(() => {});
 
     // Default catalog & templates
     const DEFAULT_PLATFORMS = [
@@ -1344,7 +1370,8 @@
       platforms: [...DEFAULT_PLATFORMS],
       accounts: [],
       transactions: [],
-      templates: { ...DEFAULT_TEMPLATES }
+      templates: { ...DEFAULT_TEMPLATES },
+      fcmTokens: []
     };
 
     // UI State
@@ -1471,6 +1498,7 @@
           accounts: state.accounts,
           transactions: state.transactions,
           templates: state.templates,
+          fcmTokens: state.fcmTokens || [],
           updatedAt: new Date().toISOString()
         });
       } catch (err) {
@@ -1491,12 +1519,14 @@
           state.accounts = Array.isArray(d.accounts) ? d.accounts : [];
           state.transactions = Array.isArray(d.transactions) ? d.transactions : [];
           state.templates = { ...DEFAULT_TEMPLATES, ...(d.templates || {}) };
+          state.fcmTokens = Array.isArray(d.fcmTokens) ? d.fcmTokens : [];
         } else {
           state = {
             platforms: [...DEFAULT_PLATFORMS],
             accounts: [],
             transactions: [],
-            templates: { ...DEFAULT_TEMPLATES }
+            templates: { ...DEFAULT_TEMPLATES },
+            fcmTokens: []
           };
           saveState();
         }
@@ -2190,8 +2220,59 @@
       bindDynamicEvents(document.getElementById("modalContainer"));
     }
 
+    async function enablePushNotifications() {
+      try {
+        if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+          showToast("Este navegador no soporta notificaciones push");
+          return;
+        }
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+          showToast("Permiso de notificaciones denegado");
+          return;
+        }
+        const reg = await navigator.serviceWorker.register("./firebase-messaging-sw.js", { scope: "./" });
+        await navigator.serviceWorker.ready;
+        if (!messagingInstance) {
+          const ok = await isSupported();
+          if (!ok) {
+            showToast("Push no soportado en este navegador");
+            return;
+          }
+          messagingInstance = getMessaging(app);
+        }
+        const token = await getToken(messagingInstance, {
+          vapidKey: VAPID_KEY,
+          serviceWorkerRegistration: reg
+        });
+        if (!token) {
+          showToast("No se pudo obtener el token del celular");
+          return;
+        }
+        const list = Array.isArray(state.fcmTokens) ? state.fcmTokens : [];
+        if (!list.includes(token)) {
+          state.fcmTokens = [...list, token];
+          await saveState();
+        }
+        showToast("¡Notificaciones activadas en este dispositivo!");
+        openProfileModal();
+      } catch (err) {
+        console.error("Push error:", err);
+        showToast("Error al activar notificaciones");
+      }
+    }
+
     // Profile Modal
     function openProfileModal() {
+      const perm = ("Notification" in window) ? Notification.permission : "unsupported";
+      const tokenCount = (state.fcmTokens || []).length;
+      const pushStatus = perm === "granted" && tokenCount > 0
+        ? `● Activas (${tokenCount} dispositivo${tokenCount > 1 ? "s" : ""} · 9:00 AM)`
+        : perm === "denied"
+          ? "● Bloqueadas en ajustes del navegador"
+          : "● Pendientes de activar en este dispositivo";
+      const pushColor = perm === "granted" && tokenCount > 0 ? "var(--green)" : "var(--yellow)";
+
       openModal(`
         <div class="modal-header">
           <div class="modal-title">Mi Perfil Sincronizado</div>
@@ -2201,12 +2282,15 @@
           <div style="font-weight:800;font-size:15px;">${esc(currentUser?.displayName || "Usuario")}</div>
           <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">${esc(currentUser?.email || "")}</div>
           <div style="font-size:12px;color:var(--green);margin-top:8px;">● Sincronización en tiempo real activa con Firebase</div>
+          <div style="font-size:12px;color:${pushColor};margin-top:4px;">${pushStatus}</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="btnEnablePush" class="btn-primary" style="width:100%;height:42px;">🔔 ${perm === "granted" && tokenCount > 0 ? "Re-vincular notificaciones en este celular" : "Activar notificaciones diarias (9:00 AM)"}</button>
           <button id="btnBackupJSON" class="btn-secondary" style="width:100%;">⬇ Descargar respaldo completo (JSON)</button>
           <button id="btnSignOut" class="btn-danger" style="width:100%;height:40px;font-size:13px;">Cerrar sesión</button>
         </div>
       `);
+      document.getElementById("btnEnablePush").addEventListener("click", enablePushNotifications);
       document.getElementById("btnBackupJSON").addEventListener("click", () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const a = document.createElement("a");
