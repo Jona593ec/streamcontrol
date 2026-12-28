@@ -2262,19 +2262,22 @@
 
       const list = alerts.filter(x => {
         if (filter === "providers") return false;
+        if (filter === "clients") return true;
         if (filter === "expired") return x.days < 0;
         if (filter === "today") return x.days === 0;
         if (filter === "soon") return x.days > 0 && x.days <= 3;
         return true;
       });
 
-      const showProvs = filter === "all" || filter === "providers"
-        ? provAlerts
-        : filter === "expired"
-          ? provAlerts.filter(x => x.days < 0)
-          : filter === "today"
-            ? provAlerts.filter(x => x.days === 0)
-            : provAlerts.filter(x => x.days > 0 && x.days <= 3);
+      const showProvs = filter === "clients"
+        ? []
+        : filter === "all" || filter === "providers"
+          ? provAlerts
+          : filter === "expired"
+            ? provAlerts.filter(x => x.days < 0)
+            : filter === "today"
+              ? provAlerts.filter(x => x.days === 0)
+              : provAlerts.filter(x => x.days > 0 && x.days <= 3);
 
       const contentHtml = (list.length === 0 && showProvs.length === 0)
         ? `<p style="font-size:13px;color:var(--text-muted);text-align:center;padding:24px 0;">¡Todo al día! No hay vencimientos en esta categoría.</p>`
@@ -2287,6 +2290,7 @@
         </div>
         <div class="pills-scroll">
           <button class="pill ${filter === "all" ? "active" : ""}" data-bfilter="all">Todos (${totalCount})</button>
+          <button class="pill ${filter === "clients" ? "active" : ""}" data-bfilter="clients">Clientes (${alerts.length})</button>
           <button class="pill ${filter === "providers" ? "active" : ""}" data-bfilter="providers">Proveedores (${provAlerts.length})</button>
           <button class="pill ${filter === "expired" ? "active" : ""}" data-bfilter="expired">Vencidos (${alerts.filter(x => x.days < 0).length + provAlerts.filter(x => x.days < 0).length})</button>
           <button class="pill ${filter === "today" ? "active" : ""}" data-bfilter="today">Hoy (${alerts.filter(x => x.days === 0).length + provAlerts.filter(x => x.days === 0).length})</button>
